@@ -131,23 +131,26 @@ async function home(){
 async function tasks(){
  const subs=await mySubs(),taken=new Set(subs.map(s=>s.taskId));
  window._acc=await myAccts();
+ if(!window._acc.some(a=>a.status=='verified')){
+  const pd=window._acc.filter(a=>a.status=='pending');
+  return `<h1>Tasks Marketplace</h1><div class="card" style="text-align:center;margin-top:16px"><div style="font-size:42px">🔗</div><h2>Link your account first</h2><p class="m">Save your social username or profile link once. After the admin approves it, you can do like, comment, follow and other tasks with it.</p><br><button class="btn" onclick="linkOpen()">＋ Link Account</button>${pd.length?`<p class="m" style="margin-top:14px">⏳ Waiting for approval: ${pd.map(x=>'@'+esc(x.handle)).join(', ')}</p>`:''}</div>`}
  const all=(await db.collection('tasks').where('active','==',true).get()).docs.map(d=>({id:d.id,...d.data()})).filter(t=>(t.done||0)<t.max&&!taken.has(t.id));
  const list=all.filter(t=>(filt.p=='All'||t.platform==filt.p)&&(filt.t=='All Types'||t.type==filt.t));
  window._tasks=all;
  const ch=(a,k,x)=>`<div class="chips">${a.map(i=>`<span class="chip ${filt[k]==i?'on':''}" onclick="filt.${k}='${i}';userView()">${i}</span>`).join('')}</div>`;
- return `<h1>Tasks Marketplace</h1><p class="m">${all.length} Tasks Available</p>${ch(['All',...Object.keys(PL)],'p')}${ch(['All Types','Follow','Like','Comment','Watch','Subscribe','Join'],'t')}
+ return `${(window._acc||[]).some(a=>a.status=='verified')?'':'<div class="card sp"><div><b>Link your account first</b><div class="m">Verify once, then do tasks without typing your username.</div></div><button class="btn sm" onclick="linkOpen()">Link</button></div>'}<h1>Tasks Marketplace</h1><p class="m">${all.length} Tasks Available</p>${ch(['All',...Object.keys(PL)],'p')}${ch(['All Types','Follow','Like','Comment','Watch','Subscribe','Join'],'t')}
  ${list.map(t=>`<div class="item">${ico(t.platform)}<div class="grow"><b>${esc(t.title)}</b><span class="m">${t.platform} · ${t.type} · ${t.max-(t.done||0)} remaining</span></div><div><div class="price">${money(t.reward)}</div><button class="btn sm" onclick="openTask('${t.id}')">Do Task →</button></div></div>`).join('')||'<div class="empty">No tasks found</div>'}`}
 const myAccts=async()=>(await db.collection('accounts').where('uid','==',uid).get()).docs.map(d=>({id:d.id,...d.data()}));
 const PURL={Instagram:h=>'https://instagram.com/'+h,TikTok:h=>'https://tiktok.com/@'+h,X:h=>'https://x.com/'+h,YouTube:h=>'https://youtube.com/@'+h,Facebook:h=>'https://facebook.com/'+h,Telegram:h=>'https://t.me/'+h};
-const STT={verified:['Active',''],pending:['Reviewing','p'],draft:['Code needed','p'],rejected:['Rejected','x']};
+const STT={verified:['Approved',''],pending:['Pending','p'],draft:['Not sent','p'],rejected:['Rejected','x']};
 function openTask(id){
- const t=window._tasks.find(x=>x.id==id),ok=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='verified');
+ const t=window._tasks.find(x=>x.id==id),ok=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='verified'),pd=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='pending');
  const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="card"><h2>${esc(t.title)}</h2><p class="m">Reward ${money(t.reward)}</p><br>
  <a href="${esc(t.link)}" target="_blank" rel="noopener"><button class="btn s">Open Link ↗</button></a><br>`+(ok.length?
  `<label>Your ${t.platform} account</label><select id="ac">${ok.map(a=>`<option value="${esc(a.handle)}">@${esc(a.handle)}</option>`).join('')}</select>
  <div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="submitTask('${id}')">I Did It ✓</button></div>`:
- `<p class="m">You need a verified ${t.platform} account to do this task.</p><br><div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="this.closest('.modal').remove();userView('more');setTimeout(()=>linkOpen('${t.platform}'),400)">Link Account</button></div>`)+`</div>`;
+ `<p class="m">${pd.length?`Your @${esc(pd[0].handle)} is waiting for admin review.`:`You need an approved ${t.platform} account to do this task.`}</p><br><div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="this.closest('.modal').remove();linkOpen('${t.platform}')">Link Account</button></div>`)+`</div>`;
  document.body.appendChild(m)}
 async function submitTask(id){
  const t=window._tasks.find(x=>x.id==id),h=$('#ac').value;
@@ -159,44 +162,68 @@ function acctCard(L){
  const nets=new Set(L.map(a=>a.platform)).size;
  return `<div class="card"><div class="sp"><div style="display:flex;gap:12px;align-items:center"><div class="ic" style="background:linear-gradient(135deg,#4f46e5,#3b3bb5)">👥</div><div><b>Linked Accounts</b><div class="m">${L.length} accounts in ${nets} networks</div></div></div><button class="btn sm" onclick="linkOpen()">＋ Link</button></div>
  ${L.map(a=>`<div class="item" style="margin:12px 0 0;cursor:pointer" onclick="linkOpen('${a.platform}','${a.id}')">${ico(a.platform)}<div class="grow"><b>@${esc(a.handle)}</b><span class="m">${a.platform}</span></div><span class="tag ${(STT[a.status]||['',''])[1]}">${(STT[a.status]||['?'])[0]}</span></div>`).join('')}</div>`}
+const lkA=id=>(window._acc||[]).find(x=>x.id==id);
+let lkStep=1;
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 18px;border-radius:20px;z-index:99;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function lkShell(h){
+ let m=document.querySelector('.modal');
+ if(!m){m=document.createElement('div');m.className='modal';document.body.appendChild(m)}
+ m.innerHTML=`<div class="card" style="max-height:92vh;overflow:auto">${h}</div>`;return m}
+const lkClose=()=>{document.querySelector('.modal')?.remove();userView()};
+const lkX=`<span onclick="lkClose()" style="cursor:pointer;font-size:22px;padding:4px 8px">✕</span>`;
 function linkOpen(p,id){
  document.querySelector('.modal')?.remove();
- const a=id&&(window._acc||[]).find(x=>x.id==id);
- const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
- if(a)return linkStep2(m,a);
- m.innerHTML=`<div class="card"><div class="sp"><h2>Link an account</h2><span onclick="this.closest('.modal').remove()" style="cursor:pointer;font-size:22px">✕</span></div>
- <label>Platform</label><select id="lp">${Object.keys(PL).map(k=>`<option ${k==p?'selected':''}>${k}</option>`).join('')}</select>
- <label>Your username or profile link</label><input id="lh" placeholder="your.name" autocapitalize="off">
- <button class="btn" onclick="linkCreate()">Continue</button></div>`}
-async function linkCreate(){
- const p=$('#lp').value,h=$('#lh').value.trim().split('?')[0].replace(/\/+$/,'').split('/').pop().replace(/^@/,'').toLowerCase();
+ const a=id&&lkA(id);
+ if(a)return lkCode(a);
+ p?lkName(p):lkPick()}
+// Step 0: choose network
+function lkPick(){
+ lkShell(`<div class="sp"><h2 style="margin:0">Link an account</h2>${lkX}</div><p class="m" style="margin:6px 0 14px">Choose a network</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(PL).map(k=>`<div class="item" style="margin:0;cursor:pointer" onclick="lkName('${k}')">${ico(k)}<b>${k}</b></div>`).join('')}</div>`)}
+// Step 1: username
+function lkName(p){
+ lkShell(`<div class="sp"><div style="display:flex;gap:12px;align-items:center">${ico(p)}<div><b style="font-size:18px">Link ${p}</b><div class="m">One account</div></div></div>${lkX}</div><br>
+ <label>Your ${p} username or profile link</label>
+ <div style="position:relative"><input id="lh" placeholder="your.name" autocapitalize="off" autocomplete="off" style="padding-left:34px"><span class="m" style="position:absolute;left:14px;top:17px">@</span></div>
+ <p class="m" style="margin:-4px 0 16px">Write it exactly as it appears on your profile. A profile link works too. The admin will check and approve it, then you can do tasks with this account.</p>
+ <button class="btn" id="lgo" onclick="lkCreate('${p}')">Save</button>
+ <p class="m" style="text-align:center;margin-top:14px;cursor:pointer" onclick="lkPick()">‹ Back</p>`)}
+async function lkCreate(p){
+ const h=$('#lh').value.trim().split('?')[0].replace(/\/+$/,'').split('/').pop().replace(/^@/,'').toLowerCase();
  if(!h)return msg('Enter your username');
- const q=(await db.collection('accounts').where('handle','==',h).get()).docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.platform==p&&x.status!='rejected');
- if(q.some(x=>x.uid!=uid))return msg('This account is already linked by another user');
- const m=document.querySelector('.modal');
- if(q.length)return linkStep2(m,q[0]);
- const code='tn_'+Math.random().toString(36).slice(2,8);
- const a={uid,username:U.username,platform:p,handle:h,code,status:'draft',at:Date.now()};
- const r=await db.collection('accounts').add(a);
- window._acc=[...(window._acc||[]),{id:r.id,...a}];
- linkStep2(m,{id:r.id,...a})}
-function linkStep2(m,a){
- const st=STT[a.status]||['?',''];
- m.innerHTML=`<div class="card"><div class="sp"><div style="display:flex;gap:12px;align-items:center">${ico(a.platform)}<div><b>Prove it's yours</b><div class="m">@${esc(a.handle)} · ${a.platform}</div></div></div><span onclick="this.closest('.modal').remove();userView('more')" style="cursor:pointer;font-size:22px">✕</span></div><br>
- <span class="tag ${st[1]}">${st[0]}</span><br><br>
- ${a.status=='verified'?'<p class="m">This account is verified. You can do tasks with it.</p>':`
- <div class="stat" style="border-color:var(--o)"><b>1. Copy the code</b><div class="sp" style="margin-top:8px"><code style="font-size:20px">${esc(a.code)}</code><button class="btn sm" onclick="navigator.clipboard.writeText('${esc(a.code)}');msg('Copied')">Copy</button></div></div>
- <div class="stat" style="margin:10px 0"><b>2. Paste it in your ${a.platform} bio</b><span class="m">Edit your profile, paste the code in the bio and save.</span></div>
- <a href="${esc(PURL[a.platform](a.handle))}" target="_blank" rel="noopener"><button class="btn s">Open ${a.platform} ↗</button></a><br>
- <button class="btn" onclick="linkSubmit('${a.id}')" ${a.status=='pending'?'disabled style="opacity:.6"':''}>${a.status=='pending'?'Waiting for admin review…':'3. I added it — Verify'}</button>`}
- <div class="row" style="margin-top:12px"><button class="btn s" onclick="linkDel('${a.id}')">Remove</button></div></div>`}
-async function linkSubmit(id){
- await db.collection('accounts').doc(id).update({status:'pending'});
- window._acc=await myAccts();linkStep2(document.querySelector('.modal'),window._acc.find(x=>x.id==id))}
-async function linkDel(id){
+ const b=$('#lgo');b.disabled=true;b.textContent='Please wait…';
+ const back=()=>{b.disabled=false;b.textContent='Save'};
+ try{
+  const q=(await db.collection('accounts').where('handle','==',h).get()).docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.platform==p&&x.status!='rejected');
+  if(q.some(x=>x.uid!=uid)){back();return msg('This account is already linked by another user')}
+  let a=q[0];
+  if(!a){
+   a={uid,username:U.username,platform:p,handle:h,status:'draft',at:Date.now()};
+   const r=await db.collection('accounts').add(a);a.id=r.id;
+   await db.collection('accounts').doc(a.id).update({status:'pending'})}
+  window._acc=await myAccts();
+  lkCode(lkA(a.id)||a)
+ }catch(e){back();msg('Error: '+e.message+'\nFirestore Rules এ accounts rule Publish করা আছে কিনা দেখুন')}}
+// Status screen
+function lkCode(a){
+ const st=a.status,P=a.platform,id=a.id;
+ const info=st=='verified'?['✅','Approved','You can now do tasks with this account.']:st=='rejected'?['❌','Rejected','The admin could not approve this account. Check the username and send it again.']:st=='draft'?['📝','Not sent yet','Tap the button to send it for approval.']:['⏳','Waiting for approval','The admin will check your account. Once approved you can start tasks.'];
+ lkShell(`<div class="sp"><div style="display:flex;gap:12px;align-items:center">${ico(P)}<div><b style="font-size:18px">@${esc(a.handle)}</b><div class="m">${P}</div></div></div>${lkX}</div>
+ <div style="text-align:center;padding:18px 0 14px"><div style="font-size:46px">${info[0]}</div><h2 style="margin:8px 0 4px">${info[1]}</h2><p class="m">${info[2]}</p></div>
+ <a href="${esc(PURL[P](a.handle))}" target="_blank" rel="noopener"><button class="btn s">View ${P} profile ↗</button></a><br>
+ ${st=='draft'||st=='rejected'?`<button class="btn" onclick="lkVerify('${id}')">${st=='draft'?'Send for approval':'Send again'}</button>`:`<button class="btn" onclick="lkClose()">${st=='verified'?'Start tasks':'OK'}</button>`}
+ <div class="row" style="margin-top:14px;text-align:center;font-size:14px">${st!='verified'?`<span class="m" style="cursor:pointer" onclick="lkChange('${id}')">Change name</span>`:''}<span style="cursor:pointer;color:#f87171" onclick="lkDel('${id}')">Remove</span></div>`)}
+async function lkVerify(id){
+ try{await db.collection('accounts').doc(id).update({status:'pending'});window._acc=await myAccts();lkCode(lkA(id))}
+ catch(e){msg('Error: '+e.message)}}
+async function lkChange(id){
+ const a=lkA(id);
+ try{await db.collection('accounts').doc(id).delete();window._acc=await myAccts()}catch(e){return msg('Error: '+e.message)}
+ lkName(a.platform)}
+async function lkDel(id){
  if(!confirm('Remove this account?'))return;
- await db.collection('accounts').doc(id).delete();
- document.querySelector('.modal')?.remove();userView('more')}
+ try{await db.collection('accounts').doc(id).delete()}catch(e){return msg('Error: '+e.message)}
+ lkClose()}
 async function my(){
  const subs=(await mySubs()).sort((a,b)=>b.at-a.at),f=window._mf||'all',n=s=>s=='all'?subs.length:subs.filter(x=>x.status==s).length;
  const L=subs.filter(s=>f=='all'||s.status==f);
