@@ -1,43 +1,48 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>টাস্কনেস্ট – কাজ করুন, আয় করুন</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<title>TaskNest</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#dfe6ff;--ink:#14123a;--blue:#2d3cff;--pink:#ff3d8b;--sun:#ffd43b;--mint:#2de2a6;--card:#fff;--mut:#5d5a8a;--line:#14123a}
-*{box-sizing:border-box;margin:0}body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);padding:0 0 110px;min-height:100vh;background-image:radial-gradient(#b9c4ff 1.5px,transparent 1.5px);background-size:22px 22px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:700;font-size:19px;background:var(--sun);border:2px solid var(--ink);border-radius:12px;padding:2px 12px;transform:rotate(-2.5deg);box-shadow:3px 3px 0 var(--ink)}
-.pill{font:700 15px 'Space Grotesk','Hind Siliguri';background:var(--mint);border:2px solid var(--ink);border-radius:99px;padding:3px 14px;box-shadow:2px 2px 0 var(--ink)}
+:root{--bg:#fff;--ink:#0a0a0a;--mut:#6e6e6e;--soft:#f3f3f0;--acc:#ff4a1c;--acc2:#cdbcff;--line:#0a0a0a}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--ink:#fff;--mut:#a3a3a3;--soft:#171717;--line:#fff}}
+*{box-sizing:border-box;margin:0}body{font-family:'Hind Siliguri','Space Grotesk',sans-serif;background:var(--bg);color:var(--ink);padding:0 0 110px;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--ink);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font:700 20px 'Space Grotesk','Hind Siliguri';display:flex;align-items:center;gap:8px}.logo i{width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:15px}.logo u{text-decoration:none;color:var(--acc)}
+.hr{display:flex;gap:8px;align-items:center}
+.lang{font:700 13px 'Hind Siliguri','Space Grotesk';border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 12px}
+.pill{font:700 14px 'Space Grotesk';background:var(--ink);color:var(--bg);border-radius:99px;padding:5px 14px}
 main{padding:18px 16px 0;max-width:560px;margin:auto}
-.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:16px;margin-bottom:18px}
-.hero{background:var(--blue);color:#fff;border:2px solid var(--ink);border-radius:26px;box-shadow:7px 7px 0 var(--ink);padding:20px;margin-bottom:20px}
-.hero small{color:#cfd4ff}.hero b{display:block;font:700 46px 'Space Grotesk';color:var(--sun);line-height:1.1;margin:2px 0}
-.bar{height:16px;background:#fff;border:2px solid var(--ink);border-radius:99px;margin:12px 0 8px;overflow:hidden}.bar div{height:100%;background:var(--pink);border-right:2px solid var(--ink)}
+.card{background:var(--bg);border:1.5px solid var(--ink);border-radius:20px;padding:16px;margin-bottom:16px}
+.hero{background:var(--ink);color:var(--bg);border-radius:26px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--acc2);opacity:.9}
+.hero small{opacity:.7}.hero b{display:block;font:700 48px/1.1 'Space Grotesk';color:var(--bg);margin:2px 0;position:relative;z-index:1}.hero b span{color:var(--acc)}
+.bar{height:10px;background:#ffffff33;border-radius:99px;margin:14px 0 8px;overflow:hidden}.bar div{height:100%;background:var(--acc);border-radius:99px}
 .row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
-.btn{border:2px solid var(--ink);border-radius:14px;padding:10px 16px;font:700 15px 'Hind Siliguri';cursor:pointer;background:var(--sun);color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}.btn.d{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--pink)}.btn.r{background:var(--pink);color:#fff}.btn.w{background:#fff}
-.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stats div{border:2px solid var(--ink);border-radius:14px;padding:8px 10px;color:var(--ink)}.stats small{color:var(--ink);font-size:12px}.stats b{font:700 22px 'Space Grotesk';color:var(--ink);margin:0}
-.stats div:nth-child(1){background:var(--sun)}.stats div:nth-child(2){background:#fff}.stats div:nth-child(3){background:var(--mint)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px}
-.chip{white-space:nowrap;padding:6px 14px;border-radius:99px;border:2px solid var(--ink);background:#fff;font:700 14px 'Hind Siliguri';color:var(--ink);box-shadow:2px 2px 0 var(--ink)}.chip.on{background:var(--pink);color:#fff}
-.task{display:flex;gap:12px;align-items:center;padding:12px;margin-bottom:12px;border:2px solid var(--ink);border-left-width:10px;border-radius:16px;background:#fff}
-.card .task:last-child{margin-bottom:0}.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--bg);border:2px solid var(--ink)}
+.btn{border:1.5px solid var(--ink);border-radius:14px;padding:11px 18px;font:700 15px 'Hind Siliguri','Space Grotesk';cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.a{background:var(--acc);border-color:var(--acc);color:#fff}.btn.w{background:var(--bg);color:var(--ink)}.btn.h{background:var(--bg);color:var(--ink);border-color:var(--bg)}.btn:disabled{opacity:.4}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.lang:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}.stats div{border:1.5px solid #ffffff55;border-radius:14px;padding:8px 10px}.stats small{font-size:12px}.stats b{font:700 21px 'Space Grotesk';margin:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}.chip{white-space:nowrap;padding:6px 14px;border-radius:99px;border:1.5px solid var(--ink);background:var(--bg);font:600 14px 'Hind Siliguri','Space Grotesk';color:var(--ink)}.chip.on{background:var(--ink);color:var(--bg)}
+.task{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)}.task:last-child{border:0}
+.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--soft);flex:none}
 .grow{flex:1;min-width:0}.grow p{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr{font:700 16px 'Space Grotesk';background:var(--mint);border:2px solid var(--ink);border-radius:10px;padding:0 8px;display:inline-block;margin-bottom:4px}
-.tag{font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:var(--sun);border:1.5px solid var(--ink);display:inline-block}.tag.ok{background:var(--mint)}.tag.no{background:var(--pink);color:#fff}
-nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:536px;margin:auto;background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:5px 5px 0 var(--ink);display:flex;padding:6px;z-index:6}
-nav button{flex:1;background:none;border:0;font:600 11px 'Hind Siliguri';color:var(--ink);display:grid;gap:0;padding:5px 0;border-radius:16px}nav span{font-size:20px}nav .on{background:var(--blue);color:#fff}
-input,select{width:100%;padding:12px;border-radius:12px;border:2px solid var(--ink);font:16px 'Hind Siliguri';margin:6px 0 12px;background:#fff;color:var(--ink)}
-label{font-size:14px;font-weight:600}.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;z-index:30;max-width:90%;text-align:center;border:2px solid var(--pink)}
-.modal{position:fixed;inset:0;background:#14123a88;display:flex;align-items:flex-end;z-index:20}.sheet{background:#fff;width:100%;border:2px solid var(--ink);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);max-width:560px;margin:auto}
+.pr{font:700 16px 'Space Grotesk';color:var(--acc);display:block;margin-bottom:4px}
+.tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--acc2);color:#0a0a0a;display:inline-block}.tag.ok{background:var(--ink);color:var(--bg)}.tag.no{background:var(--acc);color:#fff}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:536px;margin:auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:22px;display:flex;padding:5px;z-index:6}
+nav[hidden]{display:none}nav button{flex:1;background:none;border:0;font:600 11px 'Hind Siliguri','Space Grotesk';color:var(--ink);display:grid;padding:6px 0;border-radius:16px}nav span{font-size:19px}nav .on{background:var(--ink);color:var(--bg)}
+input,select{width:100%;padding:13px;border-radius:13px;border:1.5px solid var(--ink);font:16px 'Hind Siliguri','Space Grotesk';margin:6px 0 12px;background:var(--bg);color:var(--ink)}
+label{font-size:14px;font-weight:600}.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;z-index:30;max-width:90%;text-align:center;border:2px solid var(--acc)}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:20}.sheet{background:var(--bg);color:var(--ink);width:100%;border:1.5px solid var(--ink);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);max-width:560px;margin:auto;max-height:92vh;overflow:auto}
 .empty{text-align:center;color:var(--mut);padding:22px 6px}h2{font-size:19px;margin-bottom:12px}
-.auth{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 18px}.auth .big{font:700 40px/1.1 'Hind Siliguri';margin:18px 0 6px}.auth .big span{background:var(--pink);color:#fff;padding:0 10px;border-radius:12px;display:inline-block;transform:rotate(-2deg);border:2px solid var(--ink)}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:16px 0}.seg button{border:0;padding:10px;font:700 15px 'Hind Siliguri';background:#fff;color:var(--ink)}.seg .on{background:var(--ink);color:var(--sun)}
+.auth{max-width:440px;margin:0 auto;padding:30px 18px}.auth .big{font:700 42px/1.1 'Space Grotesk','Hind Siliguri';margin:8px 0 8px}.auth .big span{background:var(--acc);color:#fff;padding:0 10px;border-radius:12px;display:inline-block}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;margin:18px 0}.seg button{border:0;padding:11px;font:700 15px 'Hind Siliguri','Space Grotesk';background:var(--bg);color:var(--ink)}.seg .on{background:var(--ink);color:var(--bg)}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.st3 div{border:1.5px solid var(--ink);border-radius:12px;padding:6px 10px}.st3 b{font:700 15px 'Space Grotesk','Hind Siliguri'}
+.step{border:1.5px solid var(--ink);border-radius:16px;padding:12px;margin:10px 0}.step.on{background:var(--acc2);color:#0a0a0a;border-color:var(--ink)}.step.warn{background:var(--acc);color:#fff}.step b{display:block}.step small{display:block;color:inherit;opacity:.75}
+a.lk{color:var(--acc);font-weight:700}
 </style></head><body>
-<header><div class="logo">টাস্কনেস্ট</div><div id="hb" class="pill" hidden></div></header>
-<main id="app"><div class=empty>লোড হচ্ছে…</div></main><nav id="nav"></nav><div id="m"></div>
+<header><div class="logo"><i>T</i><span id="bn"></span></div><div class="hr"><button class="lang" id="lg" onclick="setLang()"></button><div id="hb" class="pill" hidden></div></div></header>
+<main id="app"><div class=empty>…</div></main><nav id="nav" hidden></nav><div id="m"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -54,76 +59,109 @@ const cfg = {
 };
 // =====================================================================
 const app=initializeApp(cfg),A=getAuth(app),D=getFirestore(app);
-const NC={ig:'#ff3d8b',tt:'#14123a',x:'#2d3cff',yt:'#ff3b30',fb:'#2d3cff'},E={f:'👤',l:'❤️',c:'💬'},TY={f:'ফলো',l:'লাইক',c:'কমেন্ট'},NW={ig:'Instagram',tt:'TikTok',x:'X',yt:'YouTube',fb:'Facebook'};
-const S={uid:null,u:null,tasks:[],subs:[],wds:[],set:{min:0.1,ref:10},top:[]};let v='home',net='all',tp='all',un=[];
-const $=s=>document.querySelector(s),f4=n=>'$'+(+n).toFixed(4).replace(/0+$/,'').replace(/\.$/,'.00');
-const W=o=>Object.assign(window,o);
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
-const ERR={'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/email-already-in-use':'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে','auth/invalid-email':'ইমেইল সঠিক নয়','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর','auth/network-request-failed':'ইন্টারনেট সংযোগ দেখুন'};
-let mode=1;
-function login(){const ref=new URLSearchParams(location.search).get('ref')||'';if(ref)mode=0;$('#nav').innerHTML='';$('#hb').hidden=true;$('#m').innerHTML='';
- $('#app').innerHTML=`<div class=auth><div class=big>কাজ করুন,<br><span>আয় করুন</span></div><p style="color:var(--mut)">লাইক, ফলো, কমেন্ট করুন আর প্রতিটি অনুমোদিত কাজে টাকা পান।</p>
- <div class=seg><button class="${mode?'on':''}" onclick="setMode(1)">লগ ইন</button><button class="${mode?'':'on'}" onclick="setMode(0)">নতুন অ্যাকাউন্ট</button></div>
- ${mode?'':'<label>ইউজারনেম (ইংরেজি)</label><input id=un autocomplete=username placeholder="যেমন: rahim_99">'}
- <label>ইমেইল</label><input id=em type=email autocomplete=email placeholder="you@gmail.com"><label>পাসওয়ার্ড</label><input id=pw type=password autocomplete="${mode?'current-password':'new-password'}" placeholder="কমপক্ষে ৬ অক্ষর">
- ${mode?'':`<label>রেফার কোড (ঐচ্ছিক)</label><input id=rf value="${ref}">`}
- <button class="btn d" style="width:100%;padding:14px" onclick=auth(${mode})>${mode?'লগ ইন করুন':'অ্যাকাউন্ট খুলুন'}</button>
- ${mode?'<p style="margin-top:14px;text-align:center"><a href="#" onclick="reset();return false" style="color:var(--blue);font-weight:600">পাসওয়ার্ড ভুলে গেছেন?</a></p>':''}</div>`}
-W({async auth(li){const em=$('#em').value.trim().toLowerCase(),p=$('#pw').value;
- if(!/^\S+@\S+\.\S+$/.test(em))return toast('সঠিক ইমেইল দিন');if(p.length<6)return toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');
+/* ---------- ভাষা / Language ---------- */
+const I={bn:{brand:'টাস্কনেস্ট',login:'লগ ইন',signup:'নতুন অ্যাকাউন্ট',h1:'কাজ করুন,',h2:'আয় করুন',sub:'লাইক, ফলো, কমেন্ট করুন আর প্রতিটি অনুমোদিত কাজে টাকা পান।',un:'ইউজারনেম (ইংরেজি)',unph:'যেমন: rahim_99',em:'ইমেইল',pw:'পাসওয়ার্ড',pwph:'কমপক্ষে ৬ অক্ষর',rf:'রেফার কোড (ঐচ্ছিক)',mk:'অ্যাকাউন্ট খুলুন',doLogin:'লগ ইন করুন',forgot:'পাসওয়ার্ড ভুলে গেছেন?',
+ eEm:'সঠিক ইমেইল দিন',ePw:'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর',eUn:'ইউজারনেম ৩–২০ অক্ষর (a-z, 0-9, _)',eTaken:'এই ইউজারনেম আগে থেকেই আছে',eRst:'আগে ইমেইল লিখুন',rstOk:'রিসেট লিংক ইমেইলে পাঠানো হয়েছে',rstNo:'পাঠানো যায়নি',eGen:'সমস্যা হয়েছে: ',
+ 'auth/configuration-not-found':'Firebase-এ Authentication চালু নেই। Console → Authentication → Get started → Email/Password চালু করুন, অথবা config ভুল।','auth/operation-not-allowed':'Firebase-এ Email/Password সাইন-ইন চালু করা হয়নি','auth/invalid-api-key':'apiKey ভুল, config আবার কপি করুন','auth/unauthorized-domain':'Authorized domains-এ এই সাইটের ডোমেইন যোগ করুন','auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/email-already-in-use':'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে','auth/invalid-email':'ইমেইল সঠিক নয়','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর','auth/network-request-failed':'ইন্টারনেট সংযোগ দেখুন',
+ home:'হোম',tasks:'টাস্ক',mine:'আমার',wallet:'ওয়ালেট',more:'আরও',bal:'ব্যালেন্স',canWd:'এখনই উত্তোলন করতে পারবেন',minL:'${0} হলে উত্তোলন · আর {1} বাকি',find:'টাস্ক খুঁজুন',wd:'উত্তোলন',openN:'এখন খোলা',pendN:'যাচাই চলছে',apprN:'অনুমোদিত',recent:'সাম্প্রতিক টাস্ক',none:'এখনো কোনো টাস্ক করেননি। "টাস্ক" ট্যাবে যান।',top:'🏆 সেরা ওয়ার্কার',tn:'{0} টাস্ক',first:'প্রথম হওয়ার সুযোগ আপনার!',
+ f:'ফলো',l:'লাইক',c:'কমেন্ট',all:'সব',allT:'সব ধরন',left:'বাকি {0}টি',noT:'এখন কোনো টাস্ক নেই। অন্য ফিল্টার দেখুন বা পরে আসুন।',do:'করুন',
+ sp:'পারিশ্রমিক',nw:'নেটওয়ার্ক',slots:'বাকি জায়গা',s_f:'প্রোফাইলটি খুলুন এবং ফলো করুন',s_l:'পোস্টটি খুলুন এবং লাইক করুন',s_c:'পোস্টটি খুলুন এবং কমেন্ট করুন',c_f:'আপনার ফলো নিশ্চিত করুন',c_l:'আপনার লাইক নিশ্চিত করুন',c_c:'আপনার কমেন্ট নিশ্চিত করুন',v_f:'ফলো যাচাই করুন',v_l:'লাইক যাচাই করুন',v_c:'কমেন্ট যাচাই করুন',after:'শুরু করার পর লিংকটি খুলবে।',we:'আমরা নিজেরাই যাচাই করি। স্ক্রিনশট লাগবে না।',full:'⚠️ সব জায়গা পূর্ণ হয়ে গেছে',start:'শুরু করুন · {0}',copy:'কপি',copied:'কপি হয়েছে',cancel:'টাস্ক বাতিল করুন',reopen:'লিংক আবার খুলুন',verifying:'⏳ যাচাই চলছে',i1:'✔ আমরা নিজেরাই যাচাই করি। স্ক্রিনশট লাগবে না।',i2:'🕒 যাচাই হতে সাধারণত কিছুটা সময় লাগে।',i3:'👛 অনুমোদনের পর পারিশ্রমিক আপনার ব্যালেন্সে জমা হবে।',next:'পরের টাস্ক →',openMine:'"আমার টাস্ক" খুলুন',noMore:'এখন আর কোনো টাস্ক নেই',subFail:'জমা হয়নি: ',
+ myT:'আমার টাস্ক ({0})',noMine:'কোনো টাস্ক নেই।',pending2:'যাচাই চলছে',paid:'পরিশোধিত',rej:'প্রত্যাখ্যাত',wait:'অপেক্ষায়',cancelled:'বাতিল',
+ totalE:'মোট আয় {0} · অপেক্ষমাণ উত্তোলন {1}',wdT:'উত্তোলন (সর্বনিম্ন ${0})',amt:'পরিমাণ ($)',meth:'পদ্ধতি',addr:'আপনার Binance ওয়ালেট ঠিকানা',wdBtn:'উত্তোলনের অনুরোধ',hist:'ইতিহাস',noWd:'এখনো কোনো উত্তোলন নেই।',minE:'সর্বনিম্ন ${0}',lowB:'ব্যালেন্স যথেষ্ট নয়',badA:'সঠিক ঠিকানা দিন',wdOk:'অনুরোধ জমা হয়েছে',failed:'হয়নি: ',
+ inv:'বন্ধুদের আমন্ত্রণ জানান',invP:'তাদের আয়ের {0}% আপনি পাবেন।',share:'শেয়ার',prof:'প্রোফাইল',unL:'ইউজারনেম',emL:'ইমেইল',apL:'অনুমোদিত টাস্ক',out:'লগ আউট',banT:'অ্যাকাউন্ট নিষিদ্ধ',banP:'সাপোর্টে যোগাযোগ করুন।',making:'অ্যাকাউন্ট তৈরি হচ্ছে…',loc:'bn-BD'},
+en:{brand:'TaskNest',login:'Log in',signup:'Sign up',h1:'Do tasks,',h2:'earn money',sub:'Like, follow and comment — get paid for every approved task.',un:'Username (English)',unph:'e.g. rahim_99',em:'Email',pw:'Password',pwph:'At least 6 characters',rf:'Referral code (optional)',mk:'Create account',doLogin:'Log in',forgot:'Forgot password?',
+ eEm:'Enter a valid email',ePw:'Password must be at least 6 characters',eUn:'Username 3–20 chars (a-z, 0-9, _)',eTaken:'This username is already taken',eRst:'Type your email first',rstOk:'Reset link sent to your email',rstNo:'Could not send',eGen:'Something went wrong: ',
+ 'auth/configuration-not-found':'Authentication is not enabled in Firebase (or the config is wrong). Console → Authentication → Get started → enable Email/Password.','auth/operation-not-allowed':'Email/Password sign-in is not enabled in Firebase','auth/invalid-api-key':'Wrong apiKey, copy the config again','auth/unauthorized-domain':'Add this site to Authorized domains','auth/invalid-credential':'Wrong email or password','auth/email-already-in-use':'An account with this email already exists','auth/invalid-email':'Invalid email','auth/weak-password':'Password must be at least 6 characters','auth/network-request-failed':'Check your internet connection',
+ home:'Home',tasks:'Tasks',mine:'Mine',wallet:'Wallet',more:'More',bal:'Balance',canWd:'You can withdraw now',minL:'Withdraw at ${0} · {1} to go',find:'Find tasks',wd:'Withdraw',openN:'Open now',pendN:'In review',apprN:'Approved',recent:'Recent tasks',none:'No tasks yet. Go to the Tasks tab.',top:'🏆 Top workers',tn:'{0} tasks',first:'Be the first on the board!',
+ f:'Follow',l:'Like',c:'Comment',all:'All',allT:'All types',left:'{0} left',noT:'No tasks right now. Try another filter or come back later.',do:'Do it',
+ sp:'Reward',nw:'Network',slots:'Slots left',s_f:'Open the profile and follow',s_l:'Open the post and like it',s_c:'Open the post and comment',c_f:'Confirm your follow',c_l:'Confirm your like',c_c:'Confirm your comment',v_f:'Verify follow',v_l:'Verify like',v_c:'Verify comment',after:'The link opens after you start.',we:'We verify it ourselves. No screenshot needed.',full:'⚠️ All slots are taken',start:'Start · {0}',copy:'Copy',copied:'Copied',cancel:'Cancel task',reopen:'Reopen link',verifying:'⏳ In review',i1:'✔ We verify it ourselves. No screenshot needed.',i2:'🕒 Review usually takes a little while.',i3:'👛 The reward is added to your balance once approved.',next:'Next task →',openMine:'Open "My tasks"',noMore:'No more tasks right now',subFail:'Submit failed: ',
+ myT:'My tasks ({0})',noMine:'No tasks yet.',pending2:'In review',paid:'Paid',rej:'Rejected',wait:'Pending',cancelled:'Cancelled',
+ totalE:'Total earned {0} · Pending withdrawals {1}',wdT:'Withdraw (minimum ${0})',amt:'Amount ($)',meth:'Method',addr:'Your Binance wallet address',wdBtn:'Request withdrawal',hist:'History',noWd:'No withdrawals yet.',minE:'Minimum ${0}',lowB:'Not enough balance',badA:'Enter a valid address',wdOk:'Request submitted',failed:'Failed: ',
+ inv:'Invite friends',invP:'You get {0}% of their earnings.',share:'Share',prof:'Profile',unL:'Username',emL:'Email',apL:'Approved tasks',out:'Log out',banT:'Account banned',banP:'Please contact support.',making:'Creating your account…',loc:'en-GB'}};
+let lang=localStorage.getItem('tn_lang')||'bn';
+const t=(k,...a)=>(I[lang][k]??I.bn[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const S={uid:null,u:null,tasks:[],subs:[],wds:[],set:{min:0.1,ref:10},top:[]};let v='home',net='all',tp='all',un=[],mode=1,TS=null;
+const E={f:'👤',l:'❤️',c:'💬'},NW={ig:'Instagram',tt:'TikTok',x:'X',yt:'YouTube',fb:'Facebook'};
+const $=s=>document.querySelector(s),f4=n=>'$'+(+n||0).toFixed(4).replace(/0+$/,'').replace(/\.$/,'.00'),W=o=>Object.assign(window,o);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(x){const d=document.createElement('div');d.className='toast';d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function hdr(){document.documentElement.lang=lang;$('#bn').innerHTML=lang=='bn'?'টাস্ক<u>নেস্ট</u>':'Task<u>Nest</u>';$('#lg').textContent=lang=='bn'?'EN':'বাংলা';document.title=t('brand')}
+W({setLang(){lang=lang=='bn'?'en':'bn';localStorage.setItem('tn_lang',lang);hdr();if(!S.uid)login();else{draw();if(TS)sheet()}},toast,$});
+/* ---------- লগ ইন ---------- */
+function login(){const ref=new URLSearchParams(location.search).get('ref')||'';if(ref&&!window._r){mode=0;window._r=1}
+ $('#nav').hidden=true;$('#hb').hidden=true;$('#m').innerHTML='';
+ $('#app').innerHTML=`<div class=auth><div class=big>${t('h1')}<br><span>${t('h2')}</span></div><p style="color:var(--mut)">${t('sub')}</p>
+ <div class=seg><button class="${mode?'on':''}" onclick="setMode(1)">${t('login')}</button><button class="${mode?'':'on'}" onclick="setMode(0)">${t('signup')}</button></div>
+ ${mode?'':`<label>${t('un')}</label><input id=un autocomplete=username placeholder="${t('unph')}">`}
+ <label>${t('em')}</label><input id=em type=email autocomplete=email placeholder="you@gmail.com"><label>${t('pw')}</label><input id=pw type=password autocomplete="${mode?'current-password':'new-password'}" placeholder="${t('pwph')}">
+ ${mode?'':`<label>${t('rf')}</label><input id=rf value="${esc(ref)}">`}
+ <button class="btn a" style="width:100%;padding:14px" onclick=auth(${mode})>${mode?t('doLogin'):t('mk')}</button>
+ ${mode?`<p style="margin-top:14px;text-align:center"><a class=lk href="#" onclick="reset();return false">${t('forgot')}</a></p>`:''}</div>`}
+W({setMode(x){mode=x;login()},
+ async auth(li){const em=$('#em').value.trim().toLowerCase(),p=$('#pw').value;
+ if(!/^\S+@\S+\.\S+$/.test(em))return toast(t('eEm'));if(p.length<6)return toast(t('ePw'));
  try{if(li)await signInWithEmailAndPassword(A,em,p);else{const u=$('#un').value.trim().toLowerCase(),r=$('#rf').value.trim().toLowerCase();
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return toast('ইউজারনেম ৩–২০ অক্ষর (a-z, 0-9, _)');
-  if((await getDoc(doc(D,'usernames',u))).exists())return toast('এই ইউজারনেম আগে থেকেই আছে');
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return toast(t('eUn'));
+  if((await getDoc(doc(D,'usernames',u))).exists())return toast(t('eTaken'));
   const c=await createUserWithEmailAndPassword(A,em,p),uid=c.user.uid;let rb='';
   if(r&&r!==u){try{const s=await getDoc(doc(D,'usernames',r));if(s.exists())rb=s.data().uid}catch(e){}}
   try{const b=writeBatch(D);b.set(doc(D,'usernames',u),{uid});b.set(doc(D,'users',uid),{username:u,email:em,bal:0,total:0,done:0,refBy:rb,refEarn:0,addr:'',ban:false,joined:Date.now()});b.set(doc(D,'pub',uid),{username:u,done:0});await b.commit()}
   catch(e){await c.user.delete();throw e}}}
- catch(e){toast(ERR[e.code]||'সমস্যা হয়েছে: '+(e.code||e.message))}},
- setMode(x){mode=x;login()},
- async reset(){const em=$('#em').value.trim();if(!em)return toast('আগে ইমেইল লিখুন');try{await sendPasswordResetEmail(A,em);toast('রিসেট লিংক ইমেইলে পাঠানো হয়েছে')}catch(e){toast('পাঠানো যায়নি')}},
+ catch(e){toast(I[lang][e.code]?t(e.code):t('eGen')+(e.code||e.message))}},
+ async reset(){const em=$('#em').value.trim();if(!em)return toast(t('eRst'));try{await sendPasswordResetEmail(A,em);toast(t('rstOk'))}catch(e){toast(t('rstNo'))}},
  go(x){v=x;draw();scrollTo(0,0)},setNet(k){net=k;draw()},setTp(k){tp=k;draw()},out(){signOut(A)}});
 onAuthStateChanged(A,usr=>{un.forEach(f=>f());un=[];S.u=null;
  if(!usr){S.uid=null;return login()}
- S.uid=usr.uid;$('#m').innerHTML='';$('#hb').hidden=false;const id=usr.uid;
- un=[onSnapshot(doc(D,'users',id),s=>{S.u=s.exists()?s.data():null;draw()}),
+ S.uid=usr.uid;$('#m').innerHTML='';$('#app').innerHTML=`<div class=empty>…</div>`;$('#hb').hidden=false;const id=usr.uid;
+ un=[onSnapshot(doc(D,'users',id),s=>{S.u=s.exists()?(d=>({...d,bal:+d.bal||0,total:+d.total||0,done:+d.done||0,refEarn:+d.refEarn||0}))(s.data()):null;draw()}),
   onSnapshot(collection(D,'tasks'),s=>{S.tasks=s.docs.map(x=>({id:x.id,...x.data()}));draw()}),
   onSnapshot(query(collection(D,'subs'),where('u','==',id)),s=>{S.subs=s.docs.map(x=>x.data()).sort((a,b)=>b.at-a.at);draw()}),
   onSnapshot(query(collection(D,'wds'),where('u','==',id)),s=>{S.wds=s.docs.map(x=>x.data()).sort((a,b)=>b.at-a.at);draw()}),
-  onSnapshot(doc(D,'settings','main'),s=>{if(s.exists())S.set=s.data();draw()}),
+  onSnapshot(doc(D,'settings','main'),s=>{if(s.exists())S.set={...S.set,...s.data()};draw()}),
   onSnapshot(query(collection(D,'pub'),orderBy('done','desc'),limit(5)),s=>{S.top=s.docs.map(x=>x.data()).filter(x=>x.done>0);draw()})]});
-function nav(){const a=[['home','🏠','হোম'],['tasks','✅','টাস্ক'],['mine','📄','আমার'],['wallet','👛','ওয়ালেট'],['more','☰','আরও']];
- $('#nav').innerHTML=a.map(x=>`<button class="${v==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('')}
-const pend=()=>S.wds.filter(w=>w.st=='p').reduce((a,b)=>a+b.a,0),avail=()=>Math.max(0,S.u.bal-pend());
-function draw(){if(!S.uid||document.querySelector('.modal input'))return;if(!S.u){$('#app').innerHTML='<div class=empty>অ্যাকাউন্ট তৈরি হচ্ছে…</div>';return}
- if(S.u.ban){$('#app').innerHTML='<div class=card><h2>অ্যাকাউন্ট নিষিদ্ধ</h2><p>সাপোর্টে যোগাযোগ করুন।</p><button class="btn r" onclick=out()>লগ আউট</button></div>';return}
+/* ---------- স্ক্রিন ---------- */
+function nav(){const a=[['home','🏠'],['tasks','✅'],['mine','📄'],['wallet','👛'],['more','☰']];$('#nav').hidden=false;
+ $('#nav').innerHTML=a.map(x=>`<button class="${v==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${t(x[0])}</button>`).join('')}
+const pend=()=>S.wds.filter(w=>w.st=='p').reduce((a,b)=>a+b.a,0),avail=()=>Math.max(0,S.u.bal-pend()),subFor=id=>S.subs.some(s=>s.t==id);
+function draw(){if(!S.uid||!document.getElementById('app')||document.querySelector('.auth'))return;
+ if(!S.u){$('#app').innerHTML=`<div class=empty>${t('making')}</div>`;return}
+ if(S.u.ban){$('#app').innerHTML=`<div class=card><h2>${t('banT')}</h2><p>${t('banP')}</p><button class="btn a" style="margin-top:10px" onclick=out()>${t('out')}</button></div>`;return}
  nav();$('#hb').textContent=f4(S.u.bal);$('#app').innerHTML=({home,tasks,mine,wallet,more})[v]()}
-const subFor=id=>S.subs.some(s=>s.t==id);
-function home(){const u=S.u,min=S.set.min,pc=Math.min(100,u.bal/min*100),open=S.tasks.filter(t=>t.on&&t.done<t.quota&&!subFor(t.id)).length;
- return`<div class=hero><small>ব্যালেন্স</small><b>${f4(u.bal)}</b><div class=bar><div style="width:${pc}%"></div></div><small>${u.bal>=min?'এখনই উত্তোলন করতে পারবেন':'$'+min+' হলে উত্তোলন · আর '+f4(min-u.bal)+' বাকি'}</small>
- <div class=row style="margin-top:14px"><button class=btn onclick="go('tasks')">টাস্ক খুঁজুন</button><button class="btn w" onclick="go('wallet')">উত্তোলন</button></div>
- <div class=stats><div><small>এখন খোলা</small><b>${open}</b></div><div><small>যাচাই চলছে</small><b>${S.subs.filter(s=>s.st=='p').length}</b></div><div><small>অনুমোদিত</small><b>${u.done}</b></div></div></div>
- <div class=card><h2>সাম্প্রতিক টাস্ক</h2>${S.subs.slice(0,5).map(subRow).join('')||'<div class=empty>এখনো কোনো টাস্ক করেননি। "টাস্ক" ট্যাবে যান।</div>'}</div>${leader()}`}
-function leader(){return`<div class=card><h2>🏆 সেরা ওয়ার্কার</h2>${S.top.map((x,i)=>`<div class="row sp" style="padding:8px 0"><span>${i+1}. ${x.username.slice(0,4)}***</span><b>${x.done} টাস্ক</b></div>`).join('')||'<div class=empty>প্রথম হওয়ার সুযোগ আপনার!</div>'}</div>`}
-function subRow(s){const t=S.tasks.find(x=>x.id==s.t)||{},st={p:['যাচাই চলছে','tag'],ok:['পরিশোধিত','tag ok'],no:['প্রত্যাখ্যাত','tag no']}[s.st];
- return`<div class=task style="border-left-color:${NC[t.net]||'#14123a'}"><div class=ico>${E[t.type]||'•'}</div><div class=grow><b>${NW[t.net]||''} ${TY[t.type]||''}</b><p>${esc(s.proof)}</p></div><div style="text-align:right"><div class=pr>${f4(s.r)}</div><span class="${st[1]}">${st[0]}</span></div></div>`}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tasks(){const l=S.tasks.filter(t=>t.on&&t.done<t.quota&&!subFor(t.id)&&(net=='all'||t.net==net)&&(tp=='all'||t.type==tp));
- return`<div class=tabs>${['all',...Object.keys(NW)].map(k=>`<button class="chip ${net==k?'on':''}" onclick="setNet('${k}')">${k=='all'?'সব':NW[k]}</button>`).join('')}</div>
- <div class=tabs>${[['all','সব ধরন'],['f','ফলো'],['l','লাইক'],['c','কমেন্ট']].map(k=>`<button class="chip ${tp==k[0]?'on':''}" onclick="setTp('${k[0]}')">${k[1]}</button>`).join('')}</div>
- <div class=card>${l.map(t=>`<div class=task style="border-left-color:${NC[t.net]}"><div class=ico>${E[t.type]}</div><div class=grow><b>${esc(t.title)}</b><p>${NW[t.net]} · ${TY[t.type]} · বাকি ${t.quota-t.done}টি</p></div><div style="text-align:right"><div class=pr>${f4(t.reward)}</div><button class="btn d" style="padding:4px 14px" onclick="openT('${t.id}')">করুন</button></div></div>`).join('')||'<div class=empty>এখন কোনো টাস্ক নেই। অন্য ফিল্টার দেখুন বা পরে আসুন।</div>'}</div>`}
-W({openT(id){const t=S.tasks.find(x=>x.id==id);window.open(t.url,'_blank','noopener');
- $('#m').innerHTML=`<div class=modal><div class=sheet><h2>${E[t.type]} ${esc(t.title)}</h2><p style="color:var(--mut);margin-bottom:8px">লিংক নতুন ট্যাবে খুলেছে। কাজ শেষ করে ফিরে আসুন।</p><label>${t.type=='c'?'আপনার কমেন্টের লেখা':'আপনার '+NW[t.net]+' ইউজারনেম'}</label><input id=pf><div class=row><button class="btn" style="flex:1" onclick="sub('${id}')">জমা দিন</button><button class="btn w" onclick="$('#m').innerHTML=''">বাতিল</button></div></div></div>`},
- async sub(id){const p=$('#pf').value.trim();if(p.length<2)return toast('প্রমাণ লিখুন');const t=S.tasks.find(x=>x.id==id);
-  try{await setDoc(doc(D,'subs',S.uid+'_'+id),{u:S.uid,uname:S.u.username,t:id,proof:p,r:t.reward,st:'p',at:Date.now()});$('#m').innerHTML='';toast('জমা হয়েছে, যাচাই চলছে')}catch(e){toast('জমা হয়নি: '+e.code)}},
- async wdr(){const a=+$('#wa').value,ad=$('#wd').value.trim();if(a<S.set.min)return toast('সর্বনিম্ন $'+S.set.min);if(a>avail())return toast('ব্যালেন্স যথেষ্ট নয়');if(ad.length<5)return toast('সঠিক ঠিকানা দিন');
-  try{await updateDoc(doc(D,'users',S.uid),{addr:ad});await addDoc(collection(D,'wds'),{u:S.uid,uname:S.u.username,a,m:$('#wm').value,ad,st:'p',at:Date.now()});toast('অনুরোধ জমা হয়েছে')}catch(e){toast('হয়নি: '+e.code)}}});
-function mine(){return`<div class=card><h2>আমার টাস্ক (${S.subs.length})</h2>${S.subs.map(subRow).join('')||'<div class=empty>কোনো টাস্ক নেই।</div>'}</div>`}
-function wallet(){const u=S.u,st={p:['অপেক্ষায়','tag'],ok:['পরিশোধিত','tag ok'],no:['বাতিল','tag no']};
- return`<div class=hero><small>ব্যালেন্স</small><b>${f4(u.bal)}</b><small>মোট আয় ${f4(u.total)} · অপেক্ষমাণ উত্তোলন ${f4(pend())}</small></div>
- <div class=card><h2>উত্তোলন (সর্বনিম্ন $${S.set.min})</h2><label>পরিমাণ ($)</label><input id=wa type=number step=0.01 value="${avail()>=S.set.min?avail().toFixed(2):''}"><label>পদ্ধতি</label><select id=wm><option>USDT (BEP20)</option><option>USDT (TRC20)</option><option>bKash</option><option>Nagad</option></select><label>ঠিকানা / নম্বর</label><input id=wd value="${esc(u.addr)}"><button class=btn style="width:100%" onclick=wdr()>উত্তোলনের অনুরোধ</button></div>
- <div class=card><h2>ইতিহাস</h2>${S.wds.map(x=>`<div class="row sp" style="padding:8px 0"><span>${x.m}<br><small style="color:var(--mut)">${new Date(x.at).toLocaleDateString('bn-BD')}</small></span><span style="text-align:right"><b>−${f4(x.a)}</b><br><span class="${st[x.st][1]}">${st[x.st][0]}</span></span></div>`).join('')||'<div class=empty>এখনো কোনো উত্তোলন নেই।</div>'}</div>`}
+function home(){const u=S.u,min=S.set.min,pc=Math.min(100,u.bal/min*100),open=S.tasks.filter(x=>x.on&&x.done<x.quota&&!subFor(x.id)).length;
+ return`<div class=hero><small>${t('bal')}</small><b>${f4(u.bal).replace('$','<span>$</span>')}</b><div class=bar><div style="width:${pc}%"></div></div><small>${u.bal>=min?t('canWd'):t('minL',min,f4(min-u.bal))}</small>
+ <div class=row style="margin-top:14px;position:relative;z-index:1"><button class="btn a" onclick="go('tasks')">${t('find')}</button><button class="btn h" onclick="go('wallet')">${t('wd')}</button></div>
+ <div class=stats><div><small>${t('openN')}</small><b>${open}</b></div><div><small>${t('pendN')}</small><b>${S.subs.filter(s=>s.st=='p').length}</b></div><div><small>${t('apprN')}</small><b>${u.done}</b></div></div></div>
+ <div class=card><h2>${t('recent')}</h2>${S.subs.slice(0,5).map(subRow).join('')||`<div class=empty>${t('none')}</div>`}</div>${leader()}`}
+function leader(){return`<div class=card><h2>${t('top')}</h2>${S.top.map((x,i)=>`<div class="row sp" style="padding:8px 0"><span>${i+1}. ${esc(x.username.slice(0,4))}***</span><b>${t('tn',x.done)}</b></div>`).join('')||`<div class=empty>${t('first')}</div>`}</div>`}
+function subRow(s){const k=S.tasks.find(x=>x.id==s.t)||{},st={p:[t('pending2'),'tag'],ok:[t('paid'),'tag ok'],no:[t('rej'),'tag no']}[s.st];
+ return`<div class=task><div class=ico>${E[k.type]||'•'}</div><div class=grow><b>${NW[k.net]||''} ${k.type?t(k.type):''}</b><p>${esc(k.title||'')}</p></div><div style="text-align:right"><span class=pr>${f4(s.r)}</span><span class="${st[1]}">${st[0]}</span></div></div>`}
+function tasks(){const l=S.tasks.filter(x=>x.on&&x.done<x.quota&&!subFor(x.id)&&(net=='all'||x.net==net)&&(tp=='all'||x.type==tp));
+ return`<div class=tabs>${['all',...Object.keys(NW)].map(k=>`<button class="chip ${net==k?'on':''}" onclick="setNet('${k}')">${k=='all'?t('all'):NW[k]}</button>`).join('')}</div>
+ <div class=tabs>${[['all',t('allT')],['f',t('f')],['l',t('l')],['c',t('c')]].map(k=>`<button class="chip ${tp==k[0]?'on':''}" onclick="setTp('${k[0]}')">${k[1]}</button>`).join('')}</div>
+ <div class=card>${l.map(x=>`<div class=task><div class=ico>${E[x.type]}</div><div class=grow><b>${esc(x.title)}</b><p>${NW[x.net]} · ${t(x.type)} · ${t('left',x.quota-x.done)}</p></div><div style="text-align:right"><span class=pr>${f4(x.reward)}</span><button class="btn" style="padding:4px 14px" onclick="openT('${x.id}')">${t('do')}</button></div></div>`).join('')||`<div class=empty>${t('noT')}</div>`}</div>`}
+/* ---------- টাস্ক শিট ---------- */
+function sheet(){if(!TS)return;const k=S.tasks.find(x=>x.id==TS.id);if(!k){$('#m').innerHTML='';return}const ty=k.type,left=k.quota-k.done,full=left<=0;
+ const head=`<div class="row sp" style="margin-bottom:12px"><div class=row><div class=ico>${E[ty]}</div><div><h2 style="margin:0">${NW[k.net]} ${t(ty)}</h2><small style="color:var(--mut)">${esc(k.title)}</small></div></div><button class="btn w" onclick=closeT() aria-label="close">✕</button></div>`;
+ const info=`<div class=st3><div><small>${t('sp')}</small><b>${f4(k.reward)}</b></div><div><small>${t('nw')}</small><b>${NW[k.net]}</b></div><div><small>${t('slots')}</small><b>${Math.max(0,left)}</b></div></div>`;let body='';
+ if(TS.st=='new')body=`${info}<div class=step><b>1. ${t('s_'+ty)}</b><small>${t('after')}</small></div><div class=step><b>2. ${t('c_'+ty)}</b><small>${t('we')}</small></div>${full?`<div class="step warn"><b>${t('full')}</b></div>`:''}<button class="btn a" style="width:100%;padding:14px" ${full?'disabled':''} onclick=startT()>${t('start',f4(k.reward))}</button>`;
+ if(TS.st=='go')body=`${info}<div class=step><b>✅ ${t('s_'+ty)}</b><div class="row sp" style="margin-top:8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(k.url)}</span><button class="btn w" onclick=reT()>↗</button><button class="btn w" onclick=copyT()>${t('copy')}</button></div></div><div class="step on"><b>2. ${t('c_'+ty)}</b><small>${t('we')}</small></div><button class="btn a" style="width:100%;padding:14px" onclick=doneT()>${t('v_'+ty)}</button>
+  <div class="row sp" style="margin-top:12px"><a class=lk href="#" onclick="closeT();return false">${t('cancel')}</a><a class=lk href="#" onclick="reT();return false">${t('reopen')}</a></div>`;
+ if(TS.st=='sent')body=`<div class="step on"><b>${t('verifying')}</b></div><div class=step><small>${t('i1')}</small><small>${t('i2')}</small><small>${t('i3')}</small></div><button class="btn a" style="width:100%;padding:14px" onclick=nextT()>${t('next')}</button><button class="btn w" style="width:100%;margin-top:10px" onclick=mineGo()>${t('openMine')}</button>`;
+ $('#m').innerHTML=`<div class=modal onclick="if(event.target==this)closeT()"><div class=sheet>${head}${body}</div></div>`}
+const cur=()=>S.tasks.find(x=>x.id==TS.id);
+W({openT(id){TS={id,st:'new'};sheet()},startT(){TS.st='go';window.open(cur().url,'_blank','noopener');sheet()},reT(){window.open(cur().url,'_blank','noopener')},
+ copyT(){navigator.clipboard.writeText(cur().url).then(()=>toast(t('copied')))},closeT(){TS=null;$('#m').innerHTML=''},mineGo(){closeT();go('mine')},
+ nextT(){const n=S.tasks.find(x=>x.on&&x.done<x.quota&&!subFor(x.id)&&x.id!=TS.id);if(!n){closeT();toast(t('noMore'));return go('tasks')}TS={id:n.id,st:'new'};sheet()},
+ async doneT(){const k=cur();try{await setDoc(doc(D,'subs',S.uid+'_'+k.id),{u:S.uid,uname:S.u.username,t:k.id,r:k.reward,st:'p',at:Date.now()});TS.st='sent';sheet()}catch(e){toast(t('subFail')+(e.code||e.message))}},
+ async wdr(){const a=+$('#wa').value,ad=$('#wd').value.trim();if(a<S.set.min)return toast(t('minE',S.set.min));if(a>avail())return toast(t('lowB'));if(ad.length<5)return toast(t('badA'));
+  try{await updateDoc(doc(D,'users',S.uid),{addr:ad});await addDoc(collection(D,'wds'),{u:S.uid,uname:S.u.username,a,m:$('#wm').value,ad,st:'p',at:Date.now()});toast(t('wdOk'))}catch(e){toast(t('failed')+(e.code||e.message))}}});
+function mine(){return`<div class=card><h2>${t('myT',S.subs.length)}</h2>${S.subs.map(subRow).join('')||`<div class=empty>${t('noMine')}</div>`}</div>`}
+function wallet(){const u=S.u,st={p:[t('wait'),'tag'],ok:[t('paid'),'tag ok'],no:[t('cancelled'),'tag no']},dt=x=>new Date(x).toLocaleDateString(t('loc'));
+ return`<div class=hero><small>${t('bal')}</small><b>${f4(u.bal).replace('$','<span>$</span>')}</b><small>${t('totalE',f4(u.total),f4(pend()))}</small></div>
+ <div class=card><h2>${t('wdT',S.set.min)}</h2><label>${t('amt')}</label><input id=wa type=number step=0.01 value="${avail()>=S.set.min?avail().toFixed(2):''}"><label>${t('meth')}</label><select id=wm><option>USDT (BEP20)</option><option>USDT (TRC20)</option></select><label>${t('addr')}</label><input id=wd value="${esc(u.addr)}"><button class="btn a" style="width:100%" onclick=wdr()>${t('wdBtn')}</button></div>
+ <div class=card><h2>${t('hist')}</h2>${S.wds.map(x=>`<div class="row sp" style="padding:8px 0"><span>${x.m}<br><small style="color:var(--mut)">${dt(x.at)}</small></span><span style="text-align:right"><b>−${f4(x.a)}</b><br><span class="${st[x.st][1]}">${st[x.st][0]}</span></span></div>`).join('')||`<div class=empty>${t('noWd')}</div>`}</div>`}
 function more(){const u=S.u,link=location.origin+location.pathname+'?ref='+u.username;
- return`<div class=card><h2>বন্ধুদের আমন্ত্রণ জানান</h2><p style="color:var(--mut)">তাদের আয়ের ${S.set.ref}% আপনি পাবেন।</p><b style="font-size:26px">${f4(u.refEarn)}</b><input readonly value="${link}" onclick="this.select()"><div class=row><button class=btn style="flex:1" onclick="navigator.clipboard.writeText('${link}');toast('কপি হয়েছে')">কপি</button><button class="btn d" style="flex:1" onclick="navigator.share&&navigator.share({url:'${link}'})">শেয়ার</button></div></div>${leader()}
- <div class=card><h2>প্রোফাইল</h2><p>ইউজারনেম: <b>${u.username}</b></p><p>ইমেইল: <b>${esc(u.email||'')}</b></p><p>অনুমোদিত টাস্ক: <b>${u.done}</b></p><button class="btn r" style="margin-top:10px" onclick=out()>লগ আউট</button></div>`}
-W({toast,$});
+ return`<div class=card><h2>${t('inv')}</h2><p style="color:var(--mut)">${t('invP',S.set.ref)}</p><b style="font:700 28px 'Space Grotesk'">${f4(u.refEarn)}</b><input readonly value="${link}" onclick="this.select()"><div class=row><button class="btn a" style="flex:1" onclick="navigator.clipboard.writeText('${link}');toast(t('copied'))">${t('copy')}</button><button class="btn" style="flex:1" onclick="navigator.share&&navigator.share({url:'${link}'})">${t('share')}</button></div></div>${leader()}
+ <div class=card><h2>${t('prof')}</h2><p>${t('unL')}: <b>${esc(u.username)}</b></p><p>${t('emL')}: <b>${esc(u.email||'')}</b></p><p>${t('apL')}: <b>${u.done}</b></p><button class="btn w" style="margin-top:10px" onclick=out()>${t('out')}</button></div>`}
+W({t});hdr();
 </script></body></html>
