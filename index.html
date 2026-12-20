@@ -109,7 +109,13 @@ auth.onAuthStateChanged(async u=>{
  await loadU();
  userView();
 });
-async function loadU(){const d=await db.collection('users').doc(uid).get();U=d.data()||{}}
+async function loadU(){
+ const ref=db.collection('users').doc(uid),d=await ref.get();U=d.data()||{};
+ if(!d.exists||!U.username){
+  const em=(auth.currentUser&&auth.currentUser.email)||'';
+  const base={username:(em.split('@')[0]||'user').toLowerCase(),email:em,balance:0,earnings:0,approved:0,refBy:'',refCount:0,refEarn:0,adsToday:0,adsHour:0,adDay:'',adHr:'',lastAd:0,created:Date.now()};
+  U={...base,...U};
+  await ref.set(U,{merge:true})}}
 
 // ====== USER APP ======
 const NAV=[['home','🏠','Home'],['tasks','✅','Tasks'],['my','📄','My Tasks'],['wallet','👛','Wallet'],['more','☰','More']];
