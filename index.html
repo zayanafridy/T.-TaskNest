@@ -7,10 +7,11 @@ SETUP: 1) Firebase Console > Auth > Email/Password চালু করুন  2)
 3) নিচের firebaseConfig ও ADMIN_EMAILS বদলান  4) অ্যাডমিন প্যানেল আলাদা ফাইলে: admin.html
 Firestore rules (শুরুর জন্য):
 rules_version='2'; service cloud.firestore { match /databases/{d}/documents {
- function adm(){return request.auth.token.email in ['you@gmail.com'];}
+ function adm(){return request.auth.token.email in ['a61476242@gmail.com','zayanafridy9@gmail.com'];}
  match /settings/{x}{allow read:if true;allow write:if adm();}
  match /tasks/{x}{allow read:if request.auth!=null;allow write:if adm();}
  match /users/{u}{allow read:if request.auth!=null;allow create:if request.auth.uid==u;allow update:if request.auth.uid==u||adm();}
+ match /accounts/{x}{allow read:if request.auth!=null;allow create:if request.auth!=null&&request.resource.data.status=='draft';allow update:if adm()||(request.auth.uid==resource.data.uid&&request.resource.data.status in ['draft','pending']);allow delete:if adm()||request.auth.uid==resource.data.uid;}
  match /submissions/{x}{allow read,create:if request.auth!=null;allow update:if adm();}
  match /withdrawals/{x}{allow read,create:if request.auth!=null;allow update:if adm();}
 }}
@@ -58,19 +59,19 @@ nav a span{display:block;font-size:20px}nav a.on{background:#2a2a55;color:#fff}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
 <script>
 // ====== CONFIG ======
-const firebaseConfig={apiKey: "AIzaSyBZ7o3OR-9rqABnoIcxGPF54zlmU4wZghw",
-  authDomain: "tasknest-5abe7.firebaseapp.com",
-  projectId: "tasknest-5abe7",
-  storageBucket: "tasknest-5abe7.firebasestorage.app",
-  messagingSenderId: "345805389433",
-  appId: "1:345805389433:web:47229408eb3c472d869ea8",
-  measurementId: "G-CGM0Z6TD54"
+const firebaseConfig={
+ apiKey:"PASTE_YOUR_API_KEY",
+ authDomain:"tasknest-5abe7.firebaseapp.com",
+ projectId:"tasknest-5abe7",
+ storageBucket:"tasknest-5abe7.firebasestorage.app",
+ messagingSenderId:"345805389433",
+ appId:"1:345805389433:web:47229408eb3c472d869ea8"
 };
 const ADMIN_EMAILS=["a61476242@gmail.com"];
 // ====================
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,inc=n=>FV.increment(n);
-const DEF={minWithdraw:.005,refPct:5,adReward:.08,dailyAds:2000,gap:0,hourlyAds:500,minRefer:3,cur:'$',network:'adexium',zone:''};
+const DEF={minWithdraw:.005,refPct:5,adReward:.08,dailyAds:2000,gap:0,hourlyAds:500,minRefer:3,cur:'$',network:'adexium',zone:'',methods:['USDT (BEP20)','USDT (TRC20)','BNB (BEP20)']};
 let S={...DEF},U=null,uid=null,tab='home',filt={p:'All',t:'All Types'},atab='Overview';
 const $=s=>document.querySelector(s),R=$('#root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -128,36 +129,89 @@ async function home(){
  <div class="card"><h2>🏆 Top Workers</h2>${top.map((u,i)=>`<div class="sp" style="margin:8px 0"><span>${i+1}. ${esc(u.username.slice(0,4))}***</span><b>${u.approved||0} Tasks</b></div>`).join('')}</div>`}
 async function tasks(){
  const subs=await mySubs(),taken=new Set(subs.map(s=>s.taskId));
+ window._acc=await myAccts();
  const all=(await db.collection('tasks').where('active','==',true).get()).docs.map(d=>({id:d.id,...d.data()})).filter(t=>(t.done||0)<t.max&&!taken.has(t.id));
  const list=all.filter(t=>(filt.p=='All'||t.platform==filt.p)&&(filt.t=='All Types'||t.type==filt.t));
  window._tasks=all;
  const ch=(a,k,x)=>`<div class="chips">${a.map(i=>`<span class="chip ${filt[k]==i?'on':''}" onclick="filt.${k}='${i}';userView()">${i}</span>`).join('')}</div>`;
  return `<h1>Tasks Marketplace</h1><p class="m">${all.length} Tasks Available</p>${ch(['All',...Object.keys(PL)],'p')}${ch(['All Types','Follow','Like','Comment','Watch','Subscribe','Join'],'t')}
  ${list.map(t=>`<div class="item">${ico(t.platform)}<div class="grow"><b>${esc(t.title)}</b><span class="m">${t.platform} · ${t.type} · ${t.max-(t.done||0)} remaining</span></div><div><div class="price">${money(t.reward)}</div><button class="btn sm" onclick="openTask('${t.id}')">Do Task →</button></div></div>`).join('')||'<div class="empty">No tasks found</div>'}`}
+const myAccts=async()=>(await db.collection('accounts').where('uid','==',uid).get()).docs.map(d=>({id:d.id,...d.data()}));
+const PURL={Instagram:h=>'https://instagram.com/'+h,TikTok:h=>'https://tiktok.com/@'+h,X:h=>'https://x.com/'+h,YouTube:h=>'https://youtube.com/@'+h,Facebook:h=>'https://facebook.com/'+h,Telegram:h=>'https://t.me/'+h};
+const STT={verified:['Active',''],pending:['Reviewing','p'],draft:['Code needed','p'],rejected:['Rejected','x']};
 function openTask(id){
- const t=window._tasks.find(x=>x.id==id);
- const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h2>${esc(t.title)}</h2><p class="m">Reward ${money(t.reward)}</p><br>
- <a href="${esc(t.link)}" target="_blank" rel="noopener"><button class="btn s">Open Link ↗</button></a><br>
- <label>Proof (your username / screenshot link)</label><input id="pf" placeholder="@username or image URL">
- <div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="submitTask('${id}')">Submit</button></div></div>`;
+ const t=window._tasks.find(x=>x.id==id),ok=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='verified');
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="card"><h2>${esc(t.title)}</h2><p class="m">Reward ${money(t.reward)}</p><br>
+ <a href="${esc(t.link)}" target="_blank" rel="noopener"><button class="btn s">Open Link ↗</button></a><br>`+(ok.length?
+ `<label>Your ${t.platform} account</label><select id="ac">${ok.map(a=>`<option value="${esc(a.handle)}">@${esc(a.handle)}</option>`).join('')}</select>
+ <div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="submitTask('${id}')">I Did It ✓</button></div>`:
+ `<p class="m">You need a verified ${t.platform} account to do this task.</p><br><div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="this.closest('.modal').remove();userView('more');setTimeout(()=>linkOpen('${t.platform}'),400)">Link Account</button></div>`)+`</div>`;
  document.body.appendChild(m)}
 async function submitTask(id){
- const t=window._tasks.find(x=>x.id==id),p=$('#pf').value.trim();if(!p)return msg('Proof required');
- await db.collection('submissions').add({uid,username:U.username,taskId:id,title:t.title,reward:t.reward,proof:p,status:'pending',at:Date.now()});
+ const t=window._tasks.find(x=>x.id==id),h=$('#ac').value;
+ await db.collection('submissions').add({uid,username:U.username,taskId:id,title:t.title,reward:t.reward,proof:'@'+h+' ('+t.platform+')',status:'pending',at:Date.now()});
  document.querySelector('.modal').remove();msg('Submitted for review');userView('my')}
+
+// ====== LINKED ACCOUNTS ======
+function acctCard(L){
+ const nets=new Set(L.map(a=>a.platform)).size;
+ return `<div class="card"><div class="sp"><div style="display:flex;gap:12px;align-items:center"><div class="ic" style="background:linear-gradient(135deg,#4f46e5,#3b3bb5)">👥</div><div><b>Linked Accounts</b><div class="m">${L.length} accounts in ${nets} networks</div></div></div><button class="btn sm" onclick="linkOpen()">＋ Link</button></div>
+ ${L.map(a=>`<div class="item" style="margin:12px 0 0;cursor:pointer" onclick="linkOpen('${a.platform}','${a.id}')">${ico(a.platform)}<div class="grow"><b>@${esc(a.handle)}</b><span class="m">${a.platform}</span></div><span class="tag ${(STT[a.status]||['',''])[1]}">${(STT[a.status]||['?'])[0]}</span></div>`).join('')}</div>`}
+function linkOpen(p,id){
+ document.querySelector('.modal')?.remove();
+ const a=id&&(window._acc||[]).find(x=>x.id==id);
+ const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
+ if(a)return linkStep2(m,a);
+ m.innerHTML=`<div class="card"><div class="sp"><h2>Link an account</h2><span onclick="this.closest('.modal').remove()" style="cursor:pointer;font-size:22px">✕</span></div>
+ <label>Platform</label><select id="lp">${Object.keys(PL).map(k=>`<option ${k==p?'selected':''}>${k}</option>`).join('')}</select>
+ <label>Your username or profile link</label><input id="lh" placeholder="your.name" autocapitalize="off">
+ <button class="btn" onclick="linkCreate()">Continue</button></div>`}
+async function linkCreate(){
+ const p=$('#lp').value,h=$('#lh').value.trim().split('?')[0].replace(/\/+$/,'').split('/').pop().replace(/^@/,'').toLowerCase();
+ if(!h)return msg('Enter your username');
+ const q=(await db.collection('accounts').where('handle','==',h).get()).docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.platform==p&&x.status!='rejected');
+ if(q.some(x=>x.uid!=uid))return msg('This account is already linked by another user');
+ const m=document.querySelector('.modal');
+ if(q.length)return linkStep2(m,q[0]);
+ const code='tn_'+Math.random().toString(36).slice(2,8);
+ const a={uid,username:U.username,platform:p,handle:h,code,status:'draft',at:Date.now()};
+ const r=await db.collection('accounts').add(a);
+ window._acc=[...(window._acc||[]),{id:r.id,...a}];
+ linkStep2(m,{id:r.id,...a})}
+function linkStep2(m,a){
+ const st=STT[a.status]||['?',''];
+ m.innerHTML=`<div class="card"><div class="sp"><div style="display:flex;gap:12px;align-items:center">${ico(a.platform)}<div><b>Prove it's yours</b><div class="m">@${esc(a.handle)} · ${a.platform}</div></div></div><span onclick="this.closest('.modal').remove();userView('more')" style="cursor:pointer;font-size:22px">✕</span></div><br>
+ <span class="tag ${st[1]}">${st[0]}</span><br><br>
+ ${a.status=='verified'?'<p class="m">This account is verified. You can do tasks with it.</p>':`
+ <div class="stat" style="border-color:var(--o)"><b>1. Copy the code</b><div class="sp" style="margin-top:8px"><code style="font-size:20px">${esc(a.code)}</code><button class="btn sm" onclick="navigator.clipboard.writeText('${esc(a.code)}');msg('Copied')">Copy</button></div></div>
+ <div class="stat" style="margin:10px 0"><b>2. Paste it in your ${a.platform} bio</b><span class="m">Edit your profile, paste the code in the bio and save.</span></div>
+ <a href="${esc(PURL[a.platform](a.handle))}" target="_blank" rel="noopener"><button class="btn s">Open ${a.platform} ↗</button></a><br>
+ <button class="btn" onclick="linkSubmit('${a.id}')" ${a.status=='pending'?'disabled style="opacity:.6"':''}>${a.status=='pending'?'Waiting for admin review…':'3. I added it — Verify'}</button>`}
+ <div class="row" style="margin-top:12px"><button class="btn s" onclick="linkDel('${a.id}')">Remove</button></div></div>`}
+async function linkSubmit(id){
+ await db.collection('accounts').doc(id).update({status:'pending'});
+ window._acc=await myAccts();linkStep2(document.querySelector('.modal'),window._acc.find(x=>x.id==id))}
+async function linkDel(id){
+ if(!confirm('Remove this account?'))return;
+ await db.collection('accounts').doc(id).delete();
+ document.querySelector('.modal')?.remove();userView('more')}
 async function my(){
  const subs=(await mySubs()).sort((a,b)=>b.at-a.at),f=window._mf||'all',n=s=>s=='all'?subs.length:subs.filter(x=>x.status==s).length;
  const L=subs.filter(s=>f=='all'||s.status==f);
  return `<h1>My Tasks <span class="m">(${subs.length})</span></h1><div class="chips">${['all','pending','approved','rejected'].map(s=>`<span class="chip ${f==s?'on':''}" onclick="_mf='${s}';userView()">${s=='pending'?'Reviewing':s[0].toUpperCase()+s.slice(1)} (${n(s)})</span>`).join('')}</div>
  <div class="card">${L.length?L.map(s=>`<div class="sp" style="margin:10px 0"><div><b>${esc(s.title)}</b><div class="m">${money(s.reward)}</div></div><span class="tag ${s.status=='pending'?'p':s.status=='rejected'?'x':''}">${s.status}</span></div>`).join(''):`<div class="empty"><h2>No tasks found</h2><p>You haven't started or submitted any tasks yet.</p><br><button class="btn" onclick="userView('tasks')">🔍 Browse Tasks →</button></div>`}</div>`}
+const WM={'USDT (BEP20)':'Enter BEP20 USDT address (0x...)','USDT (TRC20)':'Enter TRC20 USDT address (T...)','BNB (BEP20)':'Enter BNB BEP20 address (0x...)'};
+const addrOk=(m,a)=>m.includes('TRC20')?/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a):/^0x[a-fA-F0-9]{40}$/.test(a);
+const mlist=()=>{const l=(S.methods||[]).filter(m=>WM[m]);return l.length?l:Object.keys(WM)};
 async function wallet(){
  const w=(await db.collection('withdrawals').where('uid','==',uid).get()).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);
  const pend=w.filter(x=>x.status=='pending').reduce((a,x)=>a+x.amount,0);
  return `<div class="card rel"><div class="corner"></div><div class="m">TOTAL BALANCE</div><div class="big">${money(U.balance)}</div><p class="m">Total Earnings: ${money(U.earnings)} · Pending Withdrawal: ${money(pend)}</p></div>
  <div class="card"><h2>Withdraw Funds</h2><span class="tag p">Minimum ${money(S.minWithdraw)}</span><br><br>
  <label>Amount ($)</label><input id="wa" type="number" step="any" placeholder="0.00">
- <label>Withdrawal Method</label><select id="wm"><option>USDT (BEP20)</option></select>
- <label>Binance Wallet Address</label><input id="wd" placeholder="Enter BEP20 USDT address...">
+ <label>Withdrawal Method</label><select id="wm" onchange="$('#wd').placeholder=WM[this.value]">${mlist().map(m=>`<option>${m}</option>`).join('')}</select>
+ <label>Binance Wallet Address</label><input id="wd" placeholder="${WM[mlist()[0]]}">
  <button class="btn" onclick="withdraw()">Request Withdrawal →</button>
  <p class="m" style="margin-top:10px">Referrals: ${U.refCount||0}/${S.minRefer} required</p></div>
  <div class="card"><h2>Withdrawal History</h2>${w.length?w.map(x=>`<div class="sp" style="margin:8px 0"><div><b>${money(x.amount)}</b><div class="m">${new Date(x.at).toLocaleDateString()}</div></div><span class="tag ${x.status=='pending'?'p':x.status=='rejected'?'x':''}">${x.status}</span></div>`).join(''):'<p class="m">No withdrawal history yet.</p>'}</div>`}
@@ -166,16 +220,17 @@ async function withdraw(){
  if(!(a>=S.minWithdraw))return msg('Minimum withdrawal is '+S.minWithdraw);
  if(a>U.balance)return msg('Insufficient balance');
  if((U.refCount||0)<S.minRefer)return msg('You need '+S.minRefer+' referrals to withdraw');
- if(ad.length<20)return msg('Enter a valid wallet address');
+ const mt=$('#wm').value;if(!addrOk(mt,ad))return msg('Enter a valid '+mt+' address');
  const b=db.batch();
  b.update(db.collection('users').doc(uid),{balance:inc(-a)});
- b.set(db.collection('withdrawals').doc(),{uid,username:U.username,amount:a,method:'USDT (BEP20)',address:ad,status:'pending',at:Date.now()});
+ b.set(db.collection('withdrawals').doc(),{uid,username:U.username,amount:a,method:mt,address:ad,status:'pending',at:Date.now()});
  await b.commit();msg('Withdrawal requested');userView('wallet')}
 async function more(){
  const link=location.origin+location.pathname+'?ref='+U.username;
+ const ac=await myAccts();window._acc=ac;
  const top=(await db.collection('users').orderBy('approved','desc').limit(5).get()).docs.map(d=>d.data());
  const dayK=new Date().toDateString(),td=U.adDay==dayK?U.adsToday:0,hr=U.adHr==hrKey()?U.adsHour:0;
- return `<div class="card"><h2>📺 ADS REWARD CENTER</h2><p class="m">Complete daily missions to unlock maximum rewards</p><br>
+ return acctCard(ac)+`<div class="card"><h2>📺 ADS REWARD CENTER</h2><p class="m">Complete daily missions to unlock maximum rewards</p><br>
  <div class="row"><div class="stat m"><b style="color:#fff">${S.gap} Sec</b>Wait Time</div><div class="stat m"><b style="color:#fff">${hr}/${S.hourlyAds}</b>Hourly Limit</div></div>
  <div class="row" style="margin:10px 0"><div class="stat m"><b style="color:#fff">${S.dailyAds}</b>Daily Mission</div><div class="stat m"><b style="color:#fff">${td}</b>Completed</div></div>
  <div class="sp m"><span>Mission Progress</span><b style="color:var(--g)">${td} / ${S.dailyAds}</b></div><div class="bar"><b style="width:${td/S.dailyAds*100}%"></b></div>
