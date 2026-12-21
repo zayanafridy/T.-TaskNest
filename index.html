@@ -12,6 +12,8 @@ rules_version='2'; service cloud.firestore { match /databases/{d}/documents {
  match /tasks/{x}{allow read:if request.auth!=null;allow write:if adm();}
  match /users/{u}{allow read:if request.auth!=null;allow create:if request.auth.uid==u;allow update:if request.auth.uid==u||adm();}
  match /accounts/{x}{allow read:if request.auth!=null;allow create:if request.auth!=null&&request.resource.data.status=='draft';allow update:if adm()||(request.auth.uid==resource.data.uid&&request.resource.data.status in ['draft','pending']);allow delete:if adm()||request.auth.uid==resource.data.uid;}
+ match /packages/{x}{allow read:if request.auth!=null;allow write:if adm();}
+ match /orders/{x}{allow read:if request.auth!=null&&(resource.data.uid==request.auth.uid||adm());allow create:if request.auth!=null&&request.resource.data.uid==request.auth.uid&&request.resource.data.status=='pending';allow update:if adm();}
  match /submissions/{x}{allow read,create:if request.auth!=null;allow update:if adm();}
  match /withdrawals/{x}{allow read,create:if request.auth!=null;allow update:if adm();}
 }}
@@ -72,7 +74,7 @@ const ADMIN_EMAILS=["a61476242@gmail.com"];
 // ====================
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,inc=n=>FV.increment(n);
-const DEF={minWithdraw:.005,refPct:5,adReward:.08,dailyAds:2000,gap:0,hourlyAds:500,minRefer:3,cur:'$',network:'adexium',zone:'',methods:['USDT (BEP20)','USDT (TRC20)','BNB (BEP20)']};
+const DEF={minWithdraw:.005,refPct:5,adReward:.08,dailyAds:2000,gap:0,hourlyAds:500,minRefer:3,cur:'$',network:'adexium',zone:'',methods:['USDT (BEP20)','USDT (TRC20)','BNB (BEP20)'],orderReward:.0015,payments:[{name:'bKash (Personal)',val:''},{name:'Nagad (Personal)',val:''},{name:'USDT (TRC20)',val:''},{name:'BNB (BEP20)',val:''}]};
 let S={...DEF},U=null,uid=null,tab='home',filt={p:'All',t:'All Types'},atab='Overview';
 const $=s=>document.querySelector(s),R=$('#root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,7 +102,7 @@ async function doAuth(mode){
   else{const un=$('#un').value.trim().toLowerCase();if(!un)return msg('Username required');
    const c=await auth.createUserWithEmailAndPassword(e,p);
    await db.collection('users').doc(c.user.uid).set({username:un,email:e,balance:0,earnings:0,approved:0,refBy:$('#rf').value.trim().toLowerCase(),refCount:0,refEarn:0,adsToday:0,adsHour:0,adDay:'',adHr:'',lastAd:0,created:Date.now()});
-   if($('#rf').value.trim()){const q=await db.collection('users').where('username','==',$('#rf').value.trim().toLowerCase()).limit(1).get();if(!q.empty)q.docs[0].ref.update({refCount:inc(1)}).catch(()=>{})}}
+   }
  }catch(x){msg(x.message)}}
 auth.onAuthStateChanged(async u=>{
  if(!u){uid=null;return authView()}
@@ -118,10 +120,10 @@ async function loadU(){
   await ref.set(U,{merge:true})}}
 
 // ====== USER APP ======
-const NAV=[['home','🏠','Home'],['tasks','✅','Tasks'],['my','📄','My Tasks'],['wallet','👛','Wallet'],['more','☰','More']];
+const NAV=[['home','🏠','Home'],['tasks','✅','Tasks'],['my','📄','My Tasks'],['shop','📦','Packages'],['wallet','👛','Wallet'],['more','☰','More']];
 async function userView(t){
  if(t)tab=t;await loadU();
- const v={home,tasks,my,wallet,more}[tab];
+ const v={home,tasks,my,shop,wallet,more}[tab];
  R.innerHTML=hdr()+`<main>${await v()}</main><nav>${NAV.map(n=>`<a class="${tab==n[0]?'on':''}" onclick="userView('${n[0]}')"><span>${n[1]}</span>${n[2]}</a>`).join('')}</nav>`}
 const mySubs=async()=>(await db.collection('submissions').where('uid','==',uid).get()).docs.map(d=>({id:d.id,...d.data()}));
 async function home(){
@@ -238,6 +240,7 @@ async function my(){
 const WM={'USDT (BEP20)':'Enter BEP20 USDT address (0x...)','USDT (TRC20)':'Enter TRC20 USDT address (T...)','BNB (BEP20)':'Enter BNB BEP20 address (0x...)'};
 const addrOk=(m,a)=>m.includes('TRC20')?/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a):/^0x[a-fA-F0-9]{40}$/.test(a);
 const mlist=()=>{const l=(S.methods||[]).filter(m=>WM[m]);return l.length?l:Object.keys(WM)};
+const refN=async()=>(await db.collection('users').where('refBy','==',U.username).get()).size;
 async function wallet(){
  const w=(await db.collection('withdrawals').where('uid','==',uid).get()).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);
  const pend=w.filter(x=>x.status=='pending').reduce((a,x)=>a+x.amount,0);
@@ -247,13 +250,13 @@ async function wallet(){
  <label>Withdrawal Method</label><select id="wm" onchange="$('#wd').placeholder=WM[this.value]">${mlist().map(m=>`<option>${m}</option>`).join('')}</select>
  <label>Binance Wallet Address</label><input id="wd" placeholder="${WM[mlist()[0]]}">
  <button class="btn" onclick="withdraw()">Request Withdrawal →</button>
- <p class="m" style="margin-top:10px">Referrals: ${U.refCount||0}/${S.minRefer} required</p></div>
+ <p class="m" style="margin-top:10px">Referrals: ${await refN()}/${S.minRefer} required</p></div>
  <div class="card"><h2>Withdrawal History</h2>${w.length?w.map(x=>`<div class="sp" style="margin:8px 0"><div><b>${money(x.amount)}</b><div class="m">${new Date(x.at).toLocaleDateString()}</div></div><span class="tag ${x.status=='pending'?'p':x.status=='rejected'?'x':''}">${x.status}</span></div>`).join(''):'<p class="m">No withdrawal history yet.</p>'}</div>`}
 async function withdraw(){
  const a=parseFloat($('#wa').value),ad=$('#wd').value.trim();await loadU();
  if(!(a>=S.minWithdraw))return msg('Minimum withdrawal is '+S.minWithdraw);
  if(a>U.balance)return msg('Insufficient balance');
- if((U.refCount||0)<S.minRefer)return msg('You need '+S.minRefer+' referrals to withdraw');
+ if((await refN())<S.minRefer)return msg('You need '+S.minRefer+' referrals to withdraw');
  const mt=$('#wm').value;if(!addrOk(mt,ad))return msg('Enter a valid '+mt+' address');
  const b=db.batch();
  b.update(db.collection('users').doc(uid),{balance:inc(-a)});
@@ -273,6 +276,66 @@ async function more(){
  <input id="rl" readonly value="${esc(link)}"><div class="row"><button class="btn" onclick="navigator.clipboard.writeText($('#rl').value);msg('Copied')">Copy Link</button><button class="btn s" onclick="navigator.share?navigator.share({url:$('#rl').value}):0">Share</button></div></div>
  <div class="card"><h2>🏆 Top Workers</h2>${top.map((u,i)=>`<div class="sp" style="margin:8px 0"><span>${i+1}. ${esc(u.username.slice(0,4))}***</span><span class="m">${u.approved||0} Tasks completed</span></div>`).join('')}</div>
  <div class="card"><h2>👤 My Profile</h2><div class="sp m" style="margin:8px 0"><span>Username</span><b style="color:#fff">${esc(U.username)}</b></div><div class="sp m" style="margin:8px 0"><span>Email</span><b style="color:#fff">${esc(U.email)}</b></div><div class="sp m" style="margin:8px 0"><span>Approved Tasks</span><b style="color:#fff">${U.approved||0}</b></div><button class="btn s" onclick="auth.signOut()">Log Out</button></div>`}
+
+// ====== PACKAGES SHOP ======
+let shopT='pk',BY=null,BM=0;
+const PKI=['Follow','Like','Comment','Subscribe','Join','React','Watch'];
+const pico=n=>{const l=n.toLowerCase(),[c,b]=l.includes('bkash')?['b','#e2136e']:l.includes('nagad')?['n','#f6921e']:l.includes('usdt')?['₮','#26a17b']:(l.includes('bnb')||l.includes('binance'))?['◆','#f3ba2f']:['$','#555'];return `<div class="ic" style="width:30px;height:30px;border-radius:8px;font-size:15px;background:${b};color:#fff">${c}</div>`};
+const pays=()=>(S.payments||[]).filter(p=>p.name&&p.val);
+const short=v=>v.length>18?v.slice(0,6)+'…'+v.slice(-4):v;
+const cpy=i=>{navigator.clipboard&&navigator.clipboard.writeText(pays()[i].val);toast('Copied')};
+const usd=n=>'$'+(+n).toFixed(2);
+async function shop(){
+ const chips=`<div class="chips">${[['pk','📦 Packages'],['pay','💳 Payment Numbers'],['ord','📄 Orders']].map(c=>`<span class="chip ${shopT==c[0]?'on':''}" onclick="shopT='${c[0]}';userView()">${c[1]}</span>`).join('')}</div>`;
+ if(shopT=='pay')return chips+payCard();
+ if(shopT=='ord')return chips+await ordList();
+ const L=(await db.collection('packages').where('active','==',true).get()).docs.map(d=>({id:d.id,...d.data()}));
+ window._pk=L;
+ const by={};L.forEach(p=>(by[p.platform]=by[p.platform]||[]).push(p));
+ return chips+`<h1>Follower Packages</h1><p class="m" style="margin-bottom:16px">Boost your social presence across all networks</p>`+
+ (Object.keys(by).map(pl=>{
+  const g=by[pl].sort((a,b)=>PKI.indexOf(a.type)-PKI.indexOf(b.type)||a.qty-b.qty);
+  return `<div class="card"><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${ico(pl)}<div><b>${esc(pl)} Services</b><div class="m">${[...new Set(g.map(x=>x.type))].join(' · ')}</div></div></div>
+  ${g.map(p=>`<div class="sp" style="padding:10px 0;border-top:1px solid var(--b)"><span>${p.qty} ${esc(p.type)}</span><div style="display:flex;align-items:center;gap:8px"><b style="white-space:nowrap">${usd(p.usd)} / ৳${p.bdt}</b><button class="btn sm" onclick="buyOpen('${p.id}')">Buy Now</button></div></div>`).join('')}</div>`}).join('')||'<div class="card empty">No packages available yet.</div>')+payCard()}
+function payCard(){
+ const L=pays();
+ return `<div class="card"><h2>💳 Payment Methods</h2><p class="m">Send money to any number below &amp; submit proof</p><br>
+ ${L.map((p,i)=>`<div class="sp" style="padding:10px 0;border-top:1px solid var(--b)"><div style="display:flex;gap:10px;align-items:center">${pico(p.name)}<span>${esc(p.name)}</span></div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:14px">${esc(short(p.val))}</span><span style="cursor:pointer;font-size:20px" onclick="cpy(${i})">⧉</span></div></div>`).join('')||'<p class="m">Payment methods are not set up yet.</p>'}
+ <br><button class="btn" onclick="buyOpen()">📄 Submit Payment Proof</button></div>`}
+async function ordList(){
+ const L=(await db.collection('orders').where('uid','==',uid).get()).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);
+ return `<h1 style="margin-bottom:14px">My Orders</h1>`+(L.length?L.map(o=>`<div class="item">${ico(o.platform)}<div class="grow"><b>${esc(o.platform)} · ${o.qty} ${esc(o.type)}</b><div class="m">${esc(o.method)} · ${usd(o.usd)} / ৳${o.bdt}</div><div class="m" style="word-break:break-all">${esc(o.link)}</div></div><span class="tag ${o.status=='pending'?'p':o.status=='rejected'?'x':''}">${o.status=='pending'?'Pending':o.status=='approved'?'Approved':'Rejected'}</span></div>`).join(''):'<div class="card empty">No orders yet.</div>')}
+async function buyOpen(id){
+ document.querySelector('.modal')?.remove();
+ if(!pays().length)return msg('Payments are not set up yet. Please contact the admin.');
+ if(!window._pk)window._pk=(await db.collection('packages').where('active','==',true).get()).docs.map(d=>({id:d.id,...d.data()}));
+ BY=id?window._pk.find(x=>x.id==id):null;BM=0;
+ if(!BY&&!window._pk.length)return msg('No packages available');
+ buyRender()}
+function buyRender(){
+ const L=window._pk,P=BY,ms=pays(),m=ms[BM];
+ if(!P)return lkShell(`<div class="sp"><h2 style="margin:0">Choose a package</h2>${lkX}</div><br><select id="bp" onchange="BY=window._pk.find(x=>x.id==this.value);BM=0;buyRender()"><option value="">Select…</option>${L.map(x=>`<option value="${x.id}">${esc(x.platform)} · ${x.qty} ${esc(x.type)} · ${usd(x.usd)}</option>`).join('')}</select>`);
+ const bd=/bkash|nagad|rocket|upay/i.test(m.name);
+ lkShell(`<div class="sp"><h2 style="margin:0">Checkout · ${P.qty} ${esc(P.type)}</h2>${lkX}</div><br>
+ <div class="stat"><div class="sp"><div style="display:flex;gap:10px;align-items:center">${ico(P.platform)}<b style="font-size:15px;margin:0">${esc(P.platform)} ${esc(P.type)} Package</b></div><div style="text-align:right"><b style="font-size:17px;margin:0">${usd(P.usd)} / ৳${P.bdt}</b><span class="m">Qty: ${P.qty} ${esc(P.type)}</span></div></div></div>
+ <label style="display:block;margin:16px 0 8px">Select Payment Method</label>
+ <div class="chips" style="flex-wrap:wrap">${ms.map((x,i)=>`<span class="chip ${i==BM?'on':''}" onclick="BM=${i};buyRender()">${esc(x.name)}</span>`).join('')}</div>
+ <div class="stat" style="border-color:var(--p);margin-top:6px"><b style="font-size:15px;margin:0">Our ${esc(m.name)} ${bd?'Number':'Wallet Address'}</b>
+ <div class="sp" style="margin-top:8px;background:#0f0f24;border-radius:12px;padding:10px 12px"><span style="word-break:break-all;font-size:14px">${esc(m.val)}</span><button class="btn sm" onclick="cpy(${BM})">Copy</button></div>
+ <p class="m" style="margin-top:8px">Please send exactly ${bd?'৳'+P.bdt:usd(P.usd)+' (or equivalent)'} to this ${bd?'number':'address'}.</p></div>
+ <label style="display:block;margin-top:16px">Your Profile Link</label><input id="ol" placeholder="${esc((PURL[P.platform]||(h=>'https://'+h))('yourusername'))}">
+ <label>Transaction ID / Hash</label><input id="ot" placeholder="Enter TxID">
+ <button class="btn" id="obtn" onclick="buySubmit()">Submit Order →</button>
+ <p class="m" style="text-align:center;margin-top:10px;font-size:12px">The admin checks your payment before the order starts.</p>`)}
+async function buySubmit(){
+ const l=$('#ol').value.trim(),t=$('#ot').value.trim(),m=pays()[BM];
+ if(!/^https?:\/\//i.test(l))return msg('Enter your profile link (starting with https://)');
+ if(t.length<4)return msg('Enter the transaction ID');
+ const b=$('#obtn');b.disabled=true;b.textContent='Please wait…';
+ try{
+  await db.collection('orders').add({uid,username:U.username,pkgId:BY.id,platform:BY.platform,type:BY.type,qty:BY.qty,usd:BY.usd,bdt:BY.bdt,method:m.name,link:l,txid:t,status:'pending',at:Date.now()});
+  document.querySelector('.modal')?.remove();toast('Order submitted');shopT='ord';userView('shop')
+ }catch(e){b.disabled=false;b.textContent='Submit Order →';msg('Error: '+e.message+'\nFirestore Rules এ orders rule Publish করা আছে কিনা দেখুন')}}
 
 // ====== ADS (Adexium Web Popunder tag, Placement ID from admin settings) ======
 const hrKey=()=>new Date().toDateString()+new Date().getHours();
