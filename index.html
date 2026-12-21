@@ -261,7 +261,7 @@ async function withdraw(){
  await b.commit();msg('Withdrawal requested');userView('wallet')}
 async function more(){
  const link=location.origin+location.pathname+'?ref='+U.username;
- const ac=await myAccts();window._acc=ac;
+ const ac=await myAccts();window._acc=ac;ensureAdScript();
  const top=(await db.collection('users').orderBy('approved','desc').limit(5).get()).docs.map(d=>d.data());
  const dayK=new Date().toDateString(),td=U.adDay==dayK?U.adsToday:0,hr=U.adHr==hrKey()?U.adsHour:0;
  return acctCard(ac)+`<div class="card"><h2>📺 ADS REWARD CENTER</h2><p class="m">Complete daily missions to unlock maximum rewards</p><br>
@@ -274,28 +274,37 @@ async function more(){
  <div class="card"><h2>🏆 Top Workers</h2>${top.map((u,i)=>`<div class="sp" style="margin:8px 0"><span>${i+1}. ${esc(u.username.slice(0,4))}***</span><span class="m">${u.approved||0} Tasks completed</span></div>`).join('')}</div>
  <div class="card"><h2>👤 My Profile</h2><div class="sp m" style="margin:8px 0"><span>Username</span><b style="color:#fff">${esc(U.username)}</b></div><div class="sp m" style="margin:8px 0"><span>Email</span><b style="color:#fff">${esc(U.email)}</b></div><div class="sp m" style="margin:8px 0"><span>Approved Tasks</span><b style="color:#fff">${U.approved||0}</b></div><button class="btn s" onclick="auth.signOut()">Log Out</button></div>`}
 
-// ====== ADS (Adexium, zone ID from admin settings) ======
+// ====== ADS (Adexium Web Popunder tag, Placement ID from admin settings) ======
 const hrKey=()=>new Date().toDateString()+new Date().getHours();
-let adW=null,adBusy=false;
-function loadAdScript(){return new Promise((ok,no)=>{if(window.AdexiumWidget)return ok();const s=document.createElement('script');s.src='https://cdn.tgads.space/assets/js/adexium-widget.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let adP=null,adHid=0;
+function ensureAdScript(){
+ if(!S.zone||document.getElementById('axm'))return;
+ const s=document.createElement('script');
+ s.id='axm';s.async=true;s.src='https://cdn.okiksdelivery.com/assets/js/axm.min.js';
+ s.setAttribute('data-wid',S.zone);s.setAttribute('data-format','pops');
+ document.body.appendChild(s)}
+// reward only after the visitor really left to the ad and came back (min 5 sec)
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden){if(adP){adP.opened=true;adHid=Date.now()}return}
+ if(!adP||!adHid)return;
+ const away=Date.now()-adHid,p=adP;adHid=0;
+ if(Date.now()-p.ts>180000){adP=null;return}
+ adP=null;
+ if(away<5000)return msg('Too short. Tap Watch Ad again and stay on the ad at least 5 seconds.');
+ try{
+  await db.collection('users').doc(uid).update({balance:inc(S.adReward),earnings:inc(S.adReward),adDay:p.dk,adHr:p.hk,adsToday:p.td+1,adsHour:p.hr+1,lastAd:Date.now()});
+  toast('+'+money(S.adReward));userView('more')
+ }catch(e){msg('Error: '+e.message)}});
 async function watchAd(){
- if(adBusy)return;await loadU();
+ if(adP)return toast('Ad in progress…');
+ await loadU();
  const dk=new Date().toDateString(),hk=hrKey(),td=U.adDay==dk?U.adsToday:0,hr=U.adHr==hk?U.adsHour:0;
- if(!S.zone)return msg('Ad Zone ID not set by admin');
+ if(!S.zone)return msg('Ad Placement ID not set by admin');
  if(td>=S.dailyAds)return msg('Daily limit reached');
  if(hr>=S.hourlyAds)return msg('Hourly limit reached');
  const w=S.gap*1000-(Date.now()-(U.lastAd||0));if(w>0)return msg('Wait '+Math.ceil(w/1000)+' sec');
- adBusy=true;
- try{
-  await loadAdScript();
-  adW=new AdexiumWidget({wid:S.zone,adFormat:'interstitial',debug:false});
-  adW.on('adReceived',ad=>adW.displayAd(ad));
-  adW.on('noAdFound',()=>{adBusy=false;msg('No ad available, try later')});
-  adW.on('adPlaybackCompleted',async()=>{
-   await db.collection('users').doc(uid).update({balance:inc(S.adReward),earnings:inc(S.adReward),adDay:dk,adHr:hk,adsToday:td+1,adsHour:hr+1,lastAd:Date.now()});
-   adBusy=false;userView('more')});
-  adW.requestAd('interstitial');
-  setTimeout(()=>{adBusy=false},30000);
- }catch(e){adBusy=false;msg('Ad failed to load')}}
-
+ ensureAdScript();
+ adP={ts:Date.now(),dk,hk,td,hr,opened:false};adHid=0;
+ toast('Opening ad… stay 5 sec, then come back');
+ setTimeout(()=>{if(adP&&!adP.opened){adP=null;msg('No ad opened. Please tap again in a moment.')}},4500)}
 </script></body></html>
