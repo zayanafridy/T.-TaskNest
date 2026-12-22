@@ -153,17 +153,34 @@ const PURL={Instagram:h=>'https://instagram.com/'+h,TikTok:h=>'https://tiktok.co
 const STT={verified:['Approved',''],pending:['Pending','p'],draft:['Not sent','p'],rejected:['Rejected','x']};
 function openTask(id){
  const t=window._tasks.find(x=>x.id==id),ok=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='verified'),pd=(window._acc||[]).filter(a=>a.platform==t.platform&&a.status=='pending');
+ const lines=(t.comment||'').split('\n').map(x=>x.trim()).filter(Boolean),cm=lines.length?lines[Math.floor(Math.random()*lines.length)]:'',need=!!(t.shot||S.shotAll);
+ window._cm=cm;
+ const cmH=cm?`<div class="stat" style="margin:12px 0"><b style="font-size:15px;margin:0">💬 Comment to post</b><div class="sp" style="margin-top:8px;gap:10px;align-items:flex-start;background:#0f0f24;border-radius:12px;padding:10px 12px"><span style="word-break:break-word;font-size:15px;white-space:pre-wrap">${esc(cm)}</span><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._cm);toast('Comment copied')">Copy</button></div><p class="m" style="margin-top:6px">Copy it, open the link and post exactly this comment.</p></div>`:'';
+ const shH=need?`<label>Screenshot proof (required)</label><input id="shot" type="file" accept="image/*" style="padding:10px"><p class="m" style="margin:-6px 0 12px">After you finish, take a screenshot and attach it here.</p>`:'';
  const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="card"><h2>${esc(t.title)}</h2><p class="m">Reward ${money(t.reward)}</p><br>
  <a href="${esc(t.link)}" target="_blank" rel="noopener"><button class="btn s">Open Link ↗</button></a><br>`+(ok.length?
- `<label>Your ${t.platform} account</label><select id="ac">${ok.map(a=>`<option value="${esc(a.handle)}">@${esc(a.handle)}</option>`).join('')}</select>
- <div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="submitTask('${id}')">I Did It ✓</button></div>`:
+ `${cmH}${shH}<label>Your ${t.platform} account</label><select id="ac">${ok.map(a=>`<option value="${esc(a.handle)}">@${esc(a.handle)}</option>`).join('')}</select>
+ <div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" id="sbtn" onclick="submitTask('${id}')">I Did It ✓</button></div>`:
  `<p class="m">${pd.length?`Your @${esc(pd[0].handle)} is waiting for admin review.`:`You need an approved ${t.platform} account to do this task.`}</p><br><div class="row"><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn" onclick="this.closest('.modal').remove();linkOpen('${t.platform}')">Link Account</button></div>`)+`</div>`;
  document.body.appendChild(m)}
+function imgData(f){return new Promise((ok,no)=>{
+ const r=new FileReader();r.onerror=()=>no(new Error('Could not read the image'));
+ r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('This file is not a valid image'));
+  im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   let q=.6,d=c.toDataURL('image/jpeg',q);while(d.length>700000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+   d.length>900000?no(new Error('Image is too large')):ok(d)};
+  im.src=r.result};
+ r.readAsDataURL(f)})}
 async function submitTask(id){
- const t=window._tasks.find(x=>x.id==id),h=$('#ac').value;
- await db.collection('submissions').add({uid,username:U.username,taskId:id,title:t.title,reward:t.reward,proof:'@'+h+' ('+t.platform+')',status:'pending',at:Date.now()});
- document.querySelector('.modal').remove();msg('Submitted for review');userView('my')}
+ const t=window._tasks.find(x=>x.id==id),h=$('#ac').value,need=!!(t.shot||S.shotAll),f=need&&$('#shot')&&$('#shot').files[0];
+ if(need&&!f)return msg('Please attach your screenshot first');
+ const b=$('#sbtn');b.disabled=true;b.textContent='Please wait…';
+ try{
+  const shot=f?await imgData(f):'';
+  await db.collection('submissions').add({uid,username:U.username,taskId:id,title:t.title,reward:t.reward,proof:'@'+h+' ('+t.platform+')',comment:window._cm||'',needShot:need,...(shot?{shot}:{}),status:'pending',at:Date.now()});
+  document.querySelector('.modal').remove();msg('Submitted for review');userView('my')
+ }catch(e){b.disabled=false;b.textContent='I Did It ✓';msg('Error: '+e.message)}}
 
 // ====== LINKED ACCOUNTS ======
 function acctCard(L){
